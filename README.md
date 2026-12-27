@@ -1,8 +1,14 @@
 # InvoLab
 
+[![CI](https://github.com/JK-0/involab/actions/workflows/ci.yml/badge.svg)](https://github.com/JK-0/involab/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Python 3.13](https://img.shields.io/badge/python-3.13-3776ab?logo=python&logoColor=white)](https://www.python.org)
+[![Django 5.2](https://img.shields.io/badge/django-5.2-0c4b33?logo=django&logoColor=white)](https://www.djangoproject.com)
+[![Live: involab.io](https://img.shields.io/badge/live-involab.io-2a9d4b)](https://involab.io)
+
 **Open-source invoicing for freelancers and small businesses.** Create invoices from beautiful templates, download them as PDFs, email them to clients and collect payments online.
 
-**Hosted version:** [involab.io](https://involab.io) · **License:** [Apache 2.0](LICENSE)
+**Hosted version:** [involab.io](https://involab.io) · **[Product manual](docs/MANUAL.md)**: architecture, flows, configuration, API · **[Contributing](CONTRIBUTING.md)** · **[Security](SECURITY.md)**
 
 ---
 
@@ -22,12 +28,13 @@
 
 ## Features
 
-- **Invoices from templates:** built-in templates (Classic, Modern, Minimal, Professional and more), plus your own HTML templates
+- **Invoices from templates:** built-in templates (Classic, Minimal, Bold), plus your own HTML templates
 - **PDF generation** with WeasyPrint (A4), live preview, and one-click duplicate
 - **Companies and clients:** logos, VAT/GST/EIN tax fields, bank details, bill-to and ship-to
 - **Automatic totals:** subtotal, tax, discount and total are calculated for you
 - **Email invoices** to clients, with a send log
 - **Passwordless login:** one-time codes by email
+- **Credits:** each invoice created in the dashboard uses one credit; new accounts start with 10
 - **Online payments:** let clients pay invoices with Stripe or PayPal
 - **Credits:** buy invoice credits with Cashfree, LemonSqueezy or crypto (NOWPayments)
 - **REST API** (`/api/v1/`) with per-user API keys
@@ -59,7 +66,10 @@
 git clone https://github.com/JK-0/involab.git
 cd involab/app
 cp .env.example .env          # defaults work for local development
-docker compose up
+docker compose up -d
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py seed_templates
+docker compose exec web python manage.py createsuperuser
 ```
 
 Open http://localhost:8000.
@@ -74,6 +84,7 @@ sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libpangocairo-1.0-0 \
 pip install -r requirements.txt
 cp .env.example .env
 python manage.py migrate
+python manage.py seed_templates   # built-in invoice templates
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -137,7 +148,7 @@ cd app
 SECRET_KEY=test python manage.py test
 ```
 
-GitHub Actions runs the suite on every pull request ([`ci.yml`](.github/workflows/ci.yml)).
+GitHub Actions runs the suite on every push and pull request ([`ci.yml`](.github/workflows/ci.yml)). See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow.
 
 ---
 
@@ -147,7 +158,7 @@ The app is a standard Django project packaged as a Docker image (`app/Dockerfile
 
 1. Build the image from `app/`.
 2. Set the environment variables above. At minimum: `DEBUG=false`, `SECRET_KEY`, `ALLOWED_HOSTS` and `DATABASE_URL`.
-3. Run `python manage.py migrate` once against your database.
+3. Run `python manage.py migrate` and `python manage.py seed_templates` once against your database.
 4. Start the container. It listens on `$PORT` (default 8080).
 
 The MCP server (`mcp_server/`) has its own Dockerfile and runs as a separate service.
@@ -156,7 +167,7 @@ The MCP server (`mcp_server/`) has its own Dockerfile and runs as a separate ser
 
 ## Security
 
-Please report vulnerabilities privately to the maintainer through GitHub, rather than in a public issue.
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md), rather than in a public issue.
 
 ---
 

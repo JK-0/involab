@@ -8,7 +8,7 @@
 
 **Open-source invoicing for freelancers and small businesses.** Create invoices from beautiful templates, download them as PDFs, email them to clients and collect payments online.
 
-**Hosted version:** [involab.io](https://involab.io) · **[Product manual](docs/MANUAL.md)**: architecture, flows, configuration, API · **[Contributing](CONTRIBUTING.md)** · **[Security](SECURITY.md)**
+**Hosted version:** [involab.io](https://involab.io) · **[Product manual](docs/MANUAL.md)**: architecture, flows, configuration, API · **[☁️ $0/month cloud architecture](#cloud-cost)** · **[Contributing](CONTRIBUTING.md)** · **[Security](SECURITY.md)**
 
 ---
 
@@ -16,13 +16,14 @@
 
 1. [Features](#features)
 2. [Tech stack](#tech-stack)
-3. [Quick start](#quick-start)
-4. [Configuration](#configuration)
-5. [Project structure](#project-structure)
-6. [Running tests](#running-tests)
-7. [Deployment](#deployment)
-8. [Security](#security)
-9. [Invoice template variables](#invoice-template-variables)
+3. [**☁️ Cloud architecture and cost**](#cloud-cost)
+4. [Quick start](#quick-start)
+5. [Configuration](#configuration)
+6. [Project structure](#project-structure)
+7. [Running tests](#running-tests)
+8. [Deployment](#deployment)
+9. [Security](#security)
+10. [Invoice template variables](#invoice-template-variables)
 
 ---
 
@@ -55,6 +56,44 @@
 | Server | Gunicorn in Docker |
 | AI assistant | OpenAI function calling + the MCP server |
 | MCP server | FastMCP |
+
+---
+
+<a id="cloud-cost"></a>
+
+## ☁️ Cloud architecture and cost: $0 a month
+
+> **The hosted service, [involab.io](https://involab.io), runs entirely inside free tiers.** Infrastructure costs **$0 a month**. The only usage-based costs are optional: AI assistant tokens, and the payment gateways' own per-purchase fees.
+
+```mermaid
+flowchart LR
+    U["Users, clients,<br/>AI clients, scripts"] -- HTTPS --> RUN
+    subgraph GCP["Google Cloud (free tier)"]
+        RUN["Cloud Run: scale to zero<br/>Django app + MCP server<br/>max 3 instances each"]
+    end
+    RUN --> NEON[("Neon<br/>serverless Postgres")]
+    RUN --> B2[("Backblaze B2<br/>file storage")]
+    RUN --> RES["Resend<br/>email"]
+    RUN --> PAY["Stripe / PayPal<br/>(users' own accounts)"]
+```
+
+| Component | Service | Monthly cost |
+|---|---|---|
+| App and MCP containers | Google Cloud Run (2M requests, 180k vCPU-s, 360k GiB-s free) | **$0** |
+| PostgreSQL | Neon Free (scale to zero after 5 min) | **$0** |
+| File storage | Backblaze B2 (first 10 GB free) | **$0** |
+| Email | Resend Free (3,000 a month, 100 a day) | **$0** |
+| Images, HTTPS, error reporting, CI | Artifact Registry, Cloud Run domain mappings, Sentry Developer, GitHub Actions | **$0** |
+| **Total infrastructure** | | **$0 + yearly domain** |
+
+**Why it's this cheap:**
+- **Scales to zero:** Cloud Run containers and the Neon database stop when there's no traffic.
+- **One container does everything:** pages, API, PDFs (WeasyPrint) and static files (WhiteNoise). No separate CDN, PDF service or worker fleet.
+- **Users bring their own Stripe or PayPal,** so the platform pays no payment fees.
+- **Capped scale:** at most 3 instances, so spikes can't run up a bill.
+- **Lean storage:** passwordless email login (no auth provider), cheap B2 storage, and only the latest container image kept.
+
+See the full cloud diagram, a comparison with VPS, PaaS and Kubernetes hosting, free-tier capacity, and what it costs to grow, in **[the manual: Cloud architecture and cost](docs/MANUAL.md#14-cloud-architecture-and-cost-involabio)**.
 
 ---
 

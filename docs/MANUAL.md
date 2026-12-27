@@ -9,7 +9,7 @@ A complete guide to what InvoLab is, how it works, what it's built with, and how
 | **Source** | https://github.com/JK-0/involab |
 | **License** | [Apache 2.0](../LICENSE) |
 | **Runtime** | Python 3.13, Django 5.2 |
-| **Last updated** | 27 December 2026 |
+| **Last updated** | 27 December 2026 (cloud architecture and cost section added) |
 
 The diagrams use [Mermaid](https://mermaid.js.org), which GitHub renders automatically.
 
@@ -21,12 +21,12 @@ The diagrams use [Mermaid](https://mermaid.js.org), which GitHub renders automat
 2. [User workflow](#2-user-workflow)
 3. [System architecture](#3-system-architecture)
 4. [Key flows](#4-key-flows)
-   - 4.1 [Signing in with a one-time code](#41-signing-in-with-a-one-time-code)
-   - 4.2 [Creating and sending an invoice](#42-creating-and-sending-an-invoice)
-   - 4.3 [A client paying an invoice online](#43-a-client-paying-an-invoice-online)
-   - 4.4 [Buying credits](#44-buying-credits)
-   - 4.5 [The REST API and MCP server](#45-the-rest-api-and-mcp-server)
-   - 4.6 [The AI assistant](#46-the-ai-assistant)
+   - 4.1 [Signing in with a one-time code](#42-signing-in-with-a-one-time-code)
+   - 4.2 [Creating and sending an invoice](#43-creating-and-sending-an-invoice)
+   - 4.3 [A client paying an invoice online](#44-a-client-paying-an-invoice-online)
+   - 4.4 [Buying credits](#45-buying-credits)
+   - 4.5 [The REST API and MCP server](#46-the-rest-api-and-mcp-server)
+   - 4.6 [The AI assistant](#47-the-ai-assistant)
 5. [Data model](#5-data-model)
 6. [The module system](#6-the-module-system)
 7. [Code structure](#7-code-structure)
@@ -36,9 +36,10 @@ The diagrams use [Mermaid](https://mermaid.js.org), which GitHub renders automat
 11. [Tech stack and versions](#11-tech-stack-and-versions)
 12. [Running locally and testing](#12-running-locally-and-testing)
 13. [Deployment](#13-deployment)
-14. [Security and privacy](#14-security-and-privacy)
-15. [Limits](#15-limits)
-16. [Glossary](#16-glossary)
+14. [**Cloud architecture and cost (involab.io)**](#14-cloud-architecture-and-cost-involabio)
+15. [Security and privacy](#15-security-and-privacy)
+16. [Limits](#16-limits)
+17. [Glossary](#17-glossary)
 
 ---
 
@@ -558,7 +559,134 @@ flowchart LR
 
 ---
 
-## 14. Security and privacy
+## 14. Cloud architecture and cost (involab.io)
+
+> **The hosted service at involab.io runs inside free tiers, so infrastructure costs $0 a month.** The only usage-based costs are optional: OpenAI tokens when the AI assistant is used, and the gateways' own per-transaction fees when someone buys credits. Plus the yearly domain.
+
+### 14.1 Cloud architecture
+
+```mermaid
+flowchart TB
+    subgraph USERS["Who uses it"]
+        U["Users<br/>(browser)"]
+        C["Their clients<br/>(pay links)"]
+        AIC["AI clients<br/>(Claude Desktop, …)"]
+        DEV["Scripts<br/>(REST API)"]
+    end
+
+    subgraph GCP["Google Cloud: us-central1, free tier"]
+        direction TB
+        DM1["Domain mapping<br/>involab.io (managed HTTPS)"]
+        DM2["Domain mapping<br/>mcp.involab.io"]
+        subgraph RUN["Cloud Run: scale to zero"]
+            APP["invoice-m<br/>Django + Gunicorn + WeasyPrint<br/>WhiteNoise static files<br/>1 vCPU · 512 MiB · max 3 instances"]
+            MCPS["invoice-m-mcp<br/>FastMCP (SSE)<br/>max 3 instances"]
+        end
+        AR[("Artifact Registry<br/>container images<br/>cleanup: keep latest only")]
+    end
+
+    subgraph DATA["Managed data services (free tiers)"]
+        NEON[("Neon<br/>serverless PostgreSQL<br/>scale to zero")]
+        B2[("Backblaze B2<br/>logos and uploads<br/>S3-compatible")]
+    end
+
+    subgraph EXT["External services"]
+        RES["Resend<br/>email (codes, invoices, receipts)"]
+        SEN["Sentry<br/>error reporting"]
+        OAI["OpenAI<br/>AI assistant"]
+        GW1["Cashfree · NOWPayments<br/>credit purchases"]
+        GW2["Stripe · PayPal<br/>each user's own account"]
+    end
+
+    GH["GitHub<br/>public repo + CI tests (free)"]
+
+    U & C & DEV --> DM1 --> APP
+    AIC --> DM2 --> MCPS -- "REST API" --> APP
+    APP --> NEON & B2 & RES & SEN
+    APP --> OAI
+    APP -. "assistant tools" .-> MCPS
+    APP --> GW1 & GW2
+    MCPS --> SEN
+    AR -. "images" .-> RUN
+    GH -. "source" .-> AR
+```
+
+Cloud Run starts containers only while requests are coming in, and shuts them down when traffic stops. The database (Neon) also suspends itself after 5 idle minutes. **When nobody is using InvoLab, almost nothing is running.**
+
+### 14.2 What it costs each month
+
+| Component | Provider and plan | Free allowance | Monthly cost |
+|---|---|---|---|
+| App and MCP containers | Google Cloud Run, request-based billing | 2 million requests, 180,000 vCPU-seconds, 360,000 GiB-seconds, 1 GiB egress (North America), per billing account | **$0** |
+| Container images | Artifact Registry | 0.5 GB storage (only the latest image of each service is kept, about 0.2 GB) | **$0** |
+| HTTPS certificates and domain mapping | Cloud Run domain mappings | Included | **$0** |
+| PostgreSQL | Neon Free | 100 CU-hours and 1 GB storage per project; scale to zero after 5 min | **$0** |
+| File storage | Backblaze B2 | First 10 GB free; free egress up to 3× stored data | **$0** |
+| Email | Resend Free | 3,000 emails a month, **100 a day** | **$0** |
+| Error reporting | Sentry Developer | 5,000 errors a month | **$0** |
+| Source code and CI | GitHub, public repo | Unlimited standard Actions minutes | **$0** |
+| Client invoice payments | Stripe / PayPal | Each user's **own** account, so the platform pays nothing | **$0** |
+| Credit purchases | Cashfree, NOWPayments | No monthly fee; the gateway takes its fee per purchase | Per transaction only |
+| AI assistant | OpenAI (`gpt-4.1-nano` by default) | Pay per token, only when used | Usage-based, small |
+| Domain `involab.io` | Registrar | Yearly registration | Yearly |
+| **Total infrastructure** | | | **$0 a month** |
+
+### 14.3 Why this design is cost-effective
+
+| Design choice | What it saves |
+|---|---|
+| **Serverless containers that scale to zero** (Cloud Run, no minimum instances) | No always-on server. Cost is only for the seconds spent handling requests, and those are covered by the free tier. |
+| **One container does everything** | Pages, dashboard, API, PDF generation (WeasyPrint) and static files (WhiteNoise) all run in one service. No separate PDF API, CDN, worker fleet or load balancer. |
+| **Capped scale** (max 3 instances) | Traffic spikes or abuse can't multiply costs without limit |
+| **Serverless PostgreSQL** (Neon) | Suspends after 5 idle minutes and wakes on the next query. No fixed-price database instance. |
+| **Cheap object storage** (Backblaze B2) | 10 GB free, then about $6.95 per TB a month, with free egress up to 3× stored data |
+| **Passwordless email login** | No paid authentication provider; the codes go out through the same free email plan |
+| **Users bring their own Stripe or PayPal** | Payments go straight to the user. No platform payment fees, and no payment data held by InvoLab. |
+| **Credits for invoices** | Revenue from credits can cover the usage-based costs (AI tokens, gateway fees) |
+| **Image cleanup policy** | Artifact Registry keeps only the latest image, staying under its free 0.5 GB |
+| **Errors-only monitoring** | Sentry sends errors only, with no performance tracing, so it stays inside the free quota |
+| **Free CI** | The public repo gets unlimited GitHub Actions minutes for tests |
+
+### 14.4 Compared with other ways to host it
+
+Rough monthly cost for a Django app with a database and file storage, at small-business traffic:
+
+| Architecture | Monthly cost | Trade-offs |
+|---|---|---|
+| **Cloud Run + Neon + B2 (this)** | **$0** (within free tiers) | Scales to zero and up automatically; managed HTTPS; nothing to patch |
+| Single VPS running app + Postgres | About $5–20 | Always on; you manage the OS, backups, TLS and security updates |
+| Classic PaaS (app dyno + managed Postgres) | About $10–30+ | Simple, but you pay for always-on instances and a fixed-size database |
+| Kubernetes (managed) | $70+ | Far more than this app needs |
+| VM + managed Cloud SQL | $10+ for the database alone | A fixed-price database instance runs even when idle |
+
+### 14.5 What the free tiers can handle
+
+| Limit | Free amount | What it means |
+|---|---|---|
+| Cloud Run requests | 2 million a month | ≈ 65,000 requests a day |
+| Cloud Run memory | 360,000 GiB-seconds | At 512 MiB, ≈ 200 hours of busy instance time a month, with many requests sharing each instance |
+| Neon compute | 100 CU-hours per project | Hundreds of hours of active database time, because it suspends when idle |
+| Neon storage | 1 GB | Hundreds of thousands of invoices (text rows); logos live in B2 |
+| B2 storage | 10 GB | Thousands of company logos and uploads |
+| **Resend** | **100 emails a day** | **The first limit to hit:** about 100 sign-in codes, invoice emails and receipts a day in total |
+
+### 14.6 If it grows
+
+| When you outgrow… | Next step | Cost |
+|---|---|---|
+| Resend's 100 emails a day | Resend Pro | $20 a month for 50,000 emails |
+| Cloud Run's free tier | Pay per use automatically; still billed only while handling requests | Grows with traffic |
+| Neon Free | Neon Launch (pay as you go, no minimum) | $0.106 per CU-hour, $0.35 per GB-month |
+| B2's 10 GB | Pay as you go | About $6.95 per TB a month |
+| Sentry's 5,000 errors | Sentry Team | $29 a month |
+
+None of these need code changes, only configuration.
+
+*Prices and free allowances are from each provider's pricing page as of December 2026, and can change. Google's free tier is per billing account and applies in its listed regions, including us-central1.*
+
+---
+
+## 15. Security and privacy
 
 | Topic | How InvoLab handles it |
 |---|---|
@@ -576,7 +704,7 @@ To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 
 ---
 
-## 15. Limits
+## 16. Limits
 
 | Limit | Value |
 |---|---|
@@ -591,7 +719,7 @@ To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 
 ---
 
-## 16. Glossary
+## 17. Glossary
 
 | Term | Meaning |
 |---|---|

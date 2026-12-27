@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service — {{ site_name }}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23417690'/><text x='50' y='69' font-family='system-ui' font-size='52' font-weight='800' text-anchor='middle' fill='white'>IL</text></svg>">
+    <style>
+        :root { --primary: #417690; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --bg: #f8fafc; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; }
+        a { color: var(--primary); text-decoration: none; }
+        nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--border); }
+        .brand { font-weight: 700; font-size: 1.1rem; color: var(--primary); }
+        .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+        .nav-link { color: var(--muted); font-size: .9rem; }
+        .nav-link:hover { color: var(--text); }
+        .nav-link.active { color: var(--primary); }
+        .btn-outline {
+            display: inline-block; padding: .55rem 1.2rem;
+            border: 1.5px solid var(--primary); color: var(--primary);
+            border-radius: 6px; font-size: .9rem; font-weight: 500;
+            transition: background .15s, color .15s;
+        }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+        .container { max-width: 720px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+        h1 { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+        .date { color: var(--muted); font-size: .9rem; margin-bottom: 2.5rem; }
+        h2 { font-size: 1.15rem; font-weight: 700; margin: 2rem 0 .5rem; }
+        p, li { color: #334155; margin-bottom: .75rem; }
+        ul { padding-left: 1.5rem; }
+        footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+    </style>
+    {% include '_analytics.html' %}
+</head>
+<body>
+
+{% include 'marketing/_navbar.html' %}
+
+<div class="container">
+    <h1>Terms of Service</h1>
+    <p class="date">Last updated: April 2026</p>
+
+    <p>{{ site_name }} is operated by <strong>JAY JITENDRA KOTADIYA</strong> (GSTIN: 27EBKPK0050B1Z5). By using {{ site_name }}, you agree to these terms. Please read them carefully.</p>
+
+    <h2>1. The Service</h2>
+    <p>{{ site_name }} provides invoice creation, management, and PDF export tools. The service is provided free of charge. We reserve the right to modify or discontinue the service at any time.</p>
+
+    <h2>2. Your Account</h2>
+    <p>You are responsible for maintaining the security of your account. Access is granted via one-time codes sent to your email address. Do not share your sign-in codes with others.</p>
+
+    <h2>3. Acceptable Use</h2>
+    <p>You agree not to:</p>
+    <ul>
+        <li>Use the service for any unlawful purpose.</li>
+        <li>Attempt to access other users' data.</li>
+        <li>Abuse the sign-in system (e.g., automated OTP requests).</li>
+        <li>Upload or store content that infringes third-party rights.</li>
+    </ul>
+
+    <h2>4. Your Data</h2>
+    <p>You retain ownership of all invoice data, client information, and company profiles you create. We do not sell or share your data with third parties except as described in our <a href="/privacy/">Privacy Policy</a>.</p>
+
+    <h2>5. No Warranty</h2>
+    <p>The service is provided "as is" without warranties of any kind. We do not guarantee uptime, accuracy, or fitness for a particular purpose. Always keep your own copies of important invoices.</p>
+
+    <h2>6. Limitation of Liability</h2>
+    <p>To the maximum extent permitted by law, {{ site_name }} shall not be liable for any indirect, incidental, or consequential damages arising from your use of the service.</p>
+
+    <h2>7. Changes to Terms</h2>
+    <p>We may update these terms from time to time. Continued use of the service after changes constitutes acceptance of the updated terms.</p>
+
+    <h2>8. Contact</h2>
+    <p>Questions about these terms? Email <a href="mailto:legal@involab.io">legal@involab.io</a>.</p>
+</div>
+
+{% include 'marketing/_footer.html' %}
+{% include '_cookie_consent.html' %}
+</body>
+</html>

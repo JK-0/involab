@@ -1,0 +1,16 @@
+<nav>
+    <a href="/" class="brand">{{ site_name|default:"InvoLab" }}</a>
+    <div class="nav-links">
+        <a href="/how-to/" class="nav-link {% if active_page == 'how_to' %}active{% endif %}">How it works</a>
+        <a href="/solutions/" class="nav-link {% if active_page == 'solutions' %}active{% endif %}">Solutions</a>
+        <a href="/docs/" class="nav-link {% if active_page == 'docs' %}active{% endif %}">Docs</a>
+        <a href="/contact/" class="nav-link {% if active_page == 'contact' %}active{% endif %}">Support</a>
+        {% if user.is_authenticated %}
+            <a href="{% if user.is_superuser %}/admin/{% else %}/user_admin/{% endif %}" class="nav-link">Dashboard</a>
+            <a href="{% if user.is_superuser %}/admin/logout/{% else %}/user_admin/logout/{% endif %}" class="btn-outline">Sign out</a>
+        {% else %}
+            {% if active_page != 'landing' %}<a href="/" class="nav-link">Home</a>{% endif %}
+            <a href="/otp_login/" class="btn-outline">Sign in</a>
+        {% endif %}
+    </div>
+</nav>

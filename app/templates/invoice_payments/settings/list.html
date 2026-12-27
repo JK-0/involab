@@ -1,0 +1,112 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Payment gateways" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block userlinks %}
+{% url 'billing_choose' as billing_url %}
+{% url 'billing_history' as history_url %}
+{% url 'ip_gateway_list' as gateways_url %}
+{% if billing_url %}<a href="{{ billing_url }}">{% trans "Buy Credits" %}</a> /{% endif %}
+{% if history_url %}<a href="{{ history_url }}">{% trans "History" %}</a> /{% endif %}
+{% if gateways_url %}<a href="{{ gateways_url }}">{% trans "Payment Gateways" %}</a> /{% endif %}
+{{ block.super }}
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'user_admin:index' %}">{% trans 'Home' %}</a>
+  &rsaquo; {% trans 'Payment gateways' %}
+</div>
+{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .ip-panel { background:var(--body-bg); color:var(--body-fg);
+              border:1px solid var(--border-color); border-radius:10px;
+              padding:1.25rem 1.5rem; margin-bottom:1.25rem; max-width:760px; }
+  .ip-panel h2 { font-size:1rem; margin-top:0; color:var(--body-fg); }
+  .ip-table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  .ip-table th, .ip-table td { text-align:left; padding:.5rem .4rem;
+                               border-bottom:1px solid var(--hairline-color); }
+  .ip-table th { color:var(--body-quiet-color); font-weight:600; }
+  .ip-table form { margin:0; }
+  .ip-badge { font-size:.72rem; padding:.15rem .5rem; border-radius:10px; }
+  .ip-badge.on { background:#dcfce7; color:#166534; }
+  .ip-badge.off { background:#e2e8f0; color:#475569; }
+  .ip-btn, .ip-btn:link, .ip-btn:visited {
+    display:inline-block; padding:.6rem 1.2rem; background:#635bff; color:#fff;
+    border:0; border-radius:8px; text-decoration:none; font-weight:600;
+    font-size:.88rem; line-height:1.2; cursor:pointer;
+    box-shadow:0 1px 2px rgba(99,91,255,.35);
+    transition:background .15s ease, box-shadow .15s ease, transform .05s ease; }
+  .ip-btn:hover { background:#5147e6; color:#fff;
+                  box-shadow:0 3px 12px rgba(99,91,255,.45); }
+  .ip-btn:active { transform:translateY(1px); }
+  .ip-btn.sm { padding:.35rem .8rem; font-size:.8rem; background:var(--darkened-bg);
+               color:var(--body-fg); border:1px solid var(--border-color);
+               box-shadow:none; }
+  .ip-btn.sm:hover { background:var(--border-color); color:var(--body-fg);
+                     box-shadow:none; }
+  .ip-muted { color:var(--body-quiet-color); font-size:.88rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>{% trans "Payment gateways" %}</h1>
+
+{% if not stripe_enabled and not paypal_enabled %}
+  <div class="ip-panel">
+    <strong>Online payments are not enabled.</strong>
+    <p class="ip-muted">Online invoice payments are turned off on this platform.</p>
+  </div>
+{% else %}
+  <div class="ip-panel">
+    <h2>Connected payment accounts</h2>
+    <p class="ip-muted">Only one account can be active at a time — connecting
+       or re-enabling one disables the others.</p>
+    {% if configs %}
+      <table class="ip-table">
+        <tr><th>Account</th><th>Provider</th><th>Mode</th><th>Status</th><th></th></tr>
+        {% for cfg in configs %}
+          <tr>
+            <td>{{ cfg.display_label|default:cfg.account_id }}</td>
+            <td>{{ cfg.get_provider_display }}</td>
+            <td>{{ cfg.get_mode_display }}</td>
+            <td>
+              {% if cfg.is_active %}<span class="ip-badge on">Active</span>
+              {% else %}<span class="ip-badge off">Disabled</span>{% endif %}
+            </td>
+            <td>
+              {% if cfg.is_active %}
+                <form method="post" action="{% url 'ip_gateway_disable' cfg.pk %}">
+                  {% csrf_token %}
+                  <button class="ip-btn sm" type="submit">Disable</button>
+                </form>
+              {% else %}
+                <form method="post" action="{% url 'ip_gateway_enable' cfg.pk %}">
+                  {% csrf_token %}
+                  <button class="ip-btn sm" type="submit">Re-enable</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="ip-muted">No payment account connected yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="ip-panel">
+    <h2>Connect an account</h2>
+    {% if stripe_enabled %}
+      <a class="ip-btn" href="{% url 'ip_gateway_connect' %}">Connect Stripe</a>
+    {% endif %}
+    {% if paypal_enabled %}
+      <a class="ip-btn" href="{% url 'ip_gateway_connect' %}?provider=paypal"
+         style="margin-left:.5rem;">Connect PayPal</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

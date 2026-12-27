@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Server — {{ site_name }} AI Integration</title>
+    <meta name="description" content="Connect {{ site_name }} to Claude AI using the Model Context Protocol (MCP) server. Create invoices, manage clients, and download PDFs through natural language.">
+    <meta property="og:title" content="MCP Server — {{ site_name }}">
+    <meta property="og:description" content="Connect {{ site_name }} to Claude AI using the Model Context Protocol server.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ site_url }}/docs/mcp/">
+    {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+    <link rel="canonical" href="{{ site_url }}/docs/mcp/">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23417690'/><text x='50' y='69' font-family='system-ui' font-size='52' font-weight='800' text-anchor='middle' fill='white'>IL</text></svg>">
+    <style>
+        :root{--primary:#417690;--primary-dark:#2d5270;--primary-light:#eaf1f6;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--bg:#f8fafc;--code-bg:#0f172a;--code-text:#e2e8f0}
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);line-height:1.7}
+        a{color:var(--primary);text-decoration:none}
+        a:hover{text-decoration:underline}
+        nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+        .brand{font-weight:700;font-size:1.1rem;color:var(--primary);letter-spacing:-.01em;text-decoration:none}
+        .nav-links{display:flex;align-items:center;gap:1.5rem}
+        .nav-link{color:var(--muted);font-size:.9rem;text-decoration:none}
+        .nav-link:hover{color:var(--text)}
+        .btn-outline{display:inline-block;padding:.55rem 1.2rem;border:1.5px solid var(--primary);color:var(--primary);border-radius:6px;font-size:.9rem;font-weight:500;text-decoration:none}
+        .btn-outline:hover{background:var(--primary);color:#fff;text-decoration:none}
+        .page-header{background:#fff;border-bottom:1px solid var(--border);padding:2.5rem 1.5rem 0}
+        .page-header-inner{max-width:860px;margin:0 auto}
+        .page-header h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;letter-spacing:-.02em;margin-bottom:.4rem}
+        .page-header p{font-size:1rem;color:var(--muted);margin-bottom:1.5rem}
+        .doc-tabs{display:flex;gap:0;border-bottom:none;margin-top:.5rem}
+        .doc-tab{display:inline-block;padding:.7rem 1.4rem;font-size:.9rem;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;text-decoration:none}
+        .doc-tab:hover{color:var(--text);text-decoration:none}
+        .doc-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+        .doc-body{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 5rem}
+        .section{margin-bottom:3rem}
+        .section h2{font-size:1.2rem;font-weight:700;color:var(--primary);border-left:3px solid var(--primary);padding-left:.75rem;margin-bottom:1rem;scroll-margin-top:80px}
+        .section h3{font-size:.95rem;font-weight:700;margin:1.5rem 0 .5rem}
+        .section p,.section li{font-size:.9rem;color:var(--text);margin-bottom:.6rem}
+        .section ul{padding-left:1.25rem}
+        pre{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font-size:.82rem;line-height:1.6;margin:.75rem 0 1rem;font-family:'SFMono-Regular',Consolas,monospace}
+        code{font-family:'SFMono-Regular',Consolas,monospace;font-size:.83em;background:#f1f5f9;color:#334155;padding:.15em .4em;border-radius:4px}
+        pre code{background:none;color:inherit;padding:0;font-size:inherit}
+        .tool-card{border:1px solid var(--border);border-radius:8px;padding:1rem 1.1rem;margin-bottom:.75rem;background:#fff}
+        .tool-name{font-family:monospace;font-size:.9rem;font-weight:700;color:var(--primary-dark);margin-bottom:.3rem}
+        .tool-desc{font-size:.88rem;color:var(--muted)}
+        .badge{display:inline-block;padding:.15rem .55rem;border-radius:4px;font-size:.72rem;font-weight:700;background:var(--primary-light);color:var(--primary);margin-left:.4rem;vertical-align:middle}
+        .info-box{background:var(--primary-light);border-left:3px solid var(--primary);border-radius:0 8px 8px 0;padding:.9rem 1.1rem;font-size:.9rem;margin:1rem 0}
+        footer{background:#fff;border-top:1px solid var(--border);padding:1.5rem;text-align:center;font-size:.85rem;color:var(--muted)}
+        footer a{color:var(--primary)}
+        footer a:hover{text-decoration:underline}
+    </style>
+    {% include '_analytics.html' %}
+</head>
+<body>
+
+{% include 'marketing/_navbar.html' with active_page='docs' %}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1>MCP Server</h1>
+        <p>Connect {{ site_name }} to Claude AI using the Model Context Protocol.</p>
+        <nav class="doc-tabs" aria-label="Docs sections">
+            <a href="/docs/" class="doc-tab">REST API</a>
+            <a href="/docs/mcp/" class="doc-tab active">MCP Server</a>
+        </nav>
+    </div>
+</div>
+
+<div class="doc-body">
+
+    <div class="section">
+        <h2>What is the MCP Server?</h2>
+        <p>The Model Context Protocol (MCP) server exposes {{ site_name }}'s functionality as tools that Claude AI can call directly. Once connected, you can ask Claude to create invoices, list clients, update statuses, and download PDFs — all through natural language, without opening a browser.</p>
+        <div class="info-box">The MCP server requires a valid {{ site_name }} <strong>API key</strong>. Generate one from your dashboard under <em>API Keys</em>.</div>
+    </div>
+
+    <div class="section">
+        <h2>Connect via Claude Desktop</h2>
+        <p>Add the following block to your <code>claude_desktop_config.json</code>:</p>
+        <pre>{
+  "mcpServers": {
+    "involab": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.involab.io/sse"],
+      "env": {
+        "x-api-key": "YOUR_API_KEY"
+      }
+    }
+  }
+}</pre>
+        <p>Replace <code>YOUR_API_KEY</code> with the key from your dashboard. Restart Claude Desktop after saving the file.</p>
+    </div>
+
+    <div class="section">
+        <h2>Direct SSE endpoint</h2>
+        <p>The MCP server is hosted at:</p>
+        <pre>https://mcp.involab.io/sse</pre>
+        <p>Pass your API key in the <code>x-api-key</code> header when connecting from any MCP-compatible client.</p>
+    </div>
+
+    <div class="section">
+        <h2>Available tools</h2>
+
+        <div class="tool-card">
+            <div class="tool-name">list_clients</div>
+            <div class="tool-desc">Return all clients in your account.</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">create_client <span class="badge">name required</span></div>
+            <div class="tool-desc">Create a new client. Accepts name, email, phone, company_name, address, country, gst_number.</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">list_companies</div>
+            <div class="tool-desc">Return all company profiles in your account.</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">create_company <span class="badge">name required</span></div>
+            <div class="tool-desc">Create a new company profile. Accepts name, address, email, mobile, website, country, tax_label, tax_number.</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">list_invoices</div>
+            <div class="tool-desc">Return invoices, optionally filtered by status (draft, sent, paid, overdue, cancelled).</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">create_invoice <span class="badge">company_id, invoice_number, date required</span></div>
+            <div class="tool-desc">Create an invoice with line items. Accepts company_id, client_id, template_id, invoice_number, date, due_date, currency, tax_rate, discount_amount, notes, items[].</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">get_invoice</div>
+            <div class="tool-desc">Return full details of a single invoice including all line items.</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">update_invoice_status</div>
+            <div class="tool-desc">Update invoice status to draft, sent, paid, overdue, or cancelled.</div>
+        </div>
+        <div class="tool-card">
+            <div class="tool-name">get_invoice_pdf_url</div>
+            <div class="tool-desc">Verify ownership and return the PDF download URL for an invoice.</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Example conversation</h2>
+        <p>Once connected, you can talk to Claude naturally:</p>
+        <pre>You: Create an invoice for Acme Corp for 3 hours of consulting at $150/hr, due in 30 days.
+
+Claude: I'll create that invoice for you. Let me look up your companies and clients first...
+[calls list_companies, list_clients, create_invoice]
+Done! Invoice INV-2026-042 created for $450.00, due 2026-05-29.</pre>
+    </div>
+
+    <div class="section">
+        <h2>Rate limits</h2>
+        <p>MCP tool calls are subject to the same API rate limits as direct REST calls: <strong>100 requests/minute</strong> by default, <strong>10 requests/minute</strong> for PDF downloads. If a limit is hit, the tool returns an HTTP 429 error.</p>
+    </div>
+
+    <p style="margin-top:1rem;font-size:.9rem;color:var(--muted)">Looking for the REST API? <a href="/docs/">View REST API docs →</a></p>
+
+</div>
+
+{% include 'marketing/_footer.html' %}
+{% include '_cookie_consent.html' %}
+</body>
+</html>

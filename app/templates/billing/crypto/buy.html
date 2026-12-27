@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay with Crypto — InvoLab</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23417690'/><text x='50' y='69' font-family='system-ui' font-size='52' font-weight='800' text-anchor='middle' fill='white'>IL</text></svg>">
+    <style>
+        :root { --primary: #417690; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --bg: #f8fafc; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 2.5rem; max-width: 440px; width: 100%; text-align: center; }
+        .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; padding: .25rem .7rem; border-radius: 99px; margin-bottom: 1rem; }
+        h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: .5rem; }
+        .subtitle { color: var(--muted); font-size: .9rem; margin-bottom: 1.5rem; }
+        select {
+            width: 100%; padding: .7rem; border: 1.5px solid var(--border); border-radius: 8px;
+            font-size: .95rem; margin-bottom: 1rem; background: #fff; color: var(--text);
+        }
+        .btn {
+            display: block; width: 100%; padding: .8rem; background: var(--primary);
+            color: #fff; border: none; border-radius: 8px; font-size: 1rem;
+            font-weight: 600; cursor: pointer; transition: background .15s;
+        }
+        .btn:hover { background: #2d5270; }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .error { color: #dc2626; font-size: .85rem; margin-top: 1rem; display: none; }
+        .back { display: block; margin-top: 1.2rem; color: var(--muted); font-size: .85rem; text-decoration: none; }
+
+        /* Payment details section */
+        #payment-details { display: none; margin-top: 1.5rem; text-align: center; }
+        .qr-wrap { margin-bottom: 1rem; }
+        .qr-wrap img { border: 1px solid var(--border); border-radius: 8px; }
+        .address-box {
+            background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+            padding: .8rem; font-family: monospace; font-size: .8rem; word-break: break-all;
+            cursor: pointer; margin-bottom: .5rem; position: relative;
+        }
+        .address-box:hover { background: #e2e8f0; }
+        .copy-hint { font-size: .75rem; color: var(--muted); margin-bottom: 1rem; }
+        .amount-line { font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem; }
+        .network-line { font-size: .85rem; color: var(--muted); margin-bottom: .8rem; }
+        .network-line strong { color: var(--text); }
+        #amount-box { font-size: 1rem; font-weight: 700; color: var(--text); }
+        .timer { font-size: .9rem; color: var(--muted); margin-bottom: 1rem; }
+        .status-badge {
+            display: inline-block; padding: .3rem .8rem; border-radius: 99px;
+            font-size: .8rem; font-weight: 600; text-transform: uppercase;
+        }
+        .status-waiting    { background: #fef3c7; color: #92400e; }
+        .status-confirming { background: #dbeafe; color: #1e40af; }
+        .status-confirmed  { background: #d1fae5; color: #065f46; }
+        .status-sending    { background: #d1fae5; color: #065f46; }
+        .status-finished   { background: #d1fae5; color: #065f46; }
+        .status-failed     { background: #fef2f2; color: #991b1b; }
+        .status-expired    { background: #f1f5f9; color: #64748b; }
+        .warn-text { font-size: .8rem; color: var(--muted); margin-top: 1rem; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <span class="badge">Global</span>
+    <h1>Pay with Crypto</h1>
+    <p class="subtitle">${{ price_usd }} USD → {{ credits_per_pack }} invoice credits</p>
+
+    <div id="coin-select-section">
+        <select id="coin-select">
+            {% for coin in coins %}
+            <option value="{{ coin.id }}">{{ coin.name }} ({{ coin.symbol }})</option>
+            {% endfor %}
+        </select>
+        <button class="btn" id="gen-btn" onclick="generatePayment()">Generate Payment Address</button>
+    </div>
+    <div class="error" id="error-msg"></div>
+
+    <div id="payment-details">
+        <div class="qr-wrap">
+            <img id="qr-img" src="" alt="QR Code" width="180" height="180">
+        </div>
+        <div class="network-line"><strong>Network:</strong> Bitcoin &middot; <strong>Token:</strong> <span id="token-label">BTC</span></div>
+        <div class="amount-line">Send exactly</div>
+        <div class="address-box" id="amount-box" onclick="copyAmount()" title="Click to copy amount">
+            <span id="pay-amount"></span> <span id="pay-currency"></span>
+        </div>
+        <div class="copy-hint">Click amount to copy &mdash; paste it into your wallet exactly</div>
+        <div class="amount-line" style="margin-top:.6rem;">To this address</div>
+        <div class="address-box" id="address-box" onclick="copyAddress()" title="Click to copy address"></div>
+        <div class="copy-hint">Click address to copy</div>
+        <div class="timer" id="timer"></div>
+        <div><span class="status-badge status-waiting" id="status-badge">waiting</span></div>
+        <p class="warn-text">Send only on the <strong>Bitcoin</strong> network. Do not close this page until payment is confirmed.</p>
+    </div>
+
+    <a href="{% url 'billing_choose' %}" class="back">← Other payment options</a>
+</div>
+
+<script>
+var pollInterval = null;
+var paymentId = null;
+
+function generatePayment() {
+    var btn = document.getElementById('gen-btn');
+    var err = document.getElementById('error-msg');
+    var coin = document.getElementById('coin-select').value;
+    btn.disabled = true;
+    btn.textContent = 'Generating…';
+    err.style.display = 'none';
+
+    fetch('{% url "crypto_create_payment" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pay_currency: coin }),
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.error) {
+            err.textContent = data.error;
+            err.style.display = 'block';
+            btn.disabled = false;
+            btn.textContent = 'Generate Payment Address';
+            return;
+        }
+        paymentId = data.payment_id;
+        document.getElementById('coin-select-section').style.display = 'none';
+        document.getElementById('payment-details').style.display = 'block';
+        document.getElementById('pay-amount').textContent = data.pay_amount;
+        document.getElementById('pay-currency').textContent = data.pay_currency;
+        document.getElementById('address-box').textContent = data.pay_address;
+        var qrPayload = data.qr_uri || data.pay_address;
+        document.getElementById('qr-img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(qrPayload);
+        startCountdown(new Date(data.expires_at));
+        pollInterval = setInterval(pollStatus, 20000);
+    })
+    .catch(function() {
+        err.textContent = 'Something went wrong. Please try again.';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Generate Payment Address';
+    });
+}
+
+function copyAddress() {
+    var addr = document.getElementById('address-box').textContent.trim();
+    navigator.clipboard.writeText(addr);
+    flash('address-box');
+}
+
+function copyAmount() {
+    var amt = document.getElementById('pay-amount').textContent.trim();
+    navigator.clipboard.writeText(amt);
+    flash('amount-box');
+}
+
+function flash(id) {
+    var el = document.getElementById(id);
+    el.style.background = '#d1fae5';
+    setTimeout(function() { el.style.background = ''; }, 1000);
+}
+
+function startCountdown(expiresAt) {
+    var timerEl = document.getElementById('timer');
+    function tick() {
+        var left = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+        var m = Math.floor(left / 60);
+        var s = left % 60;
+        timerEl.textContent = 'Expires in ' + m + ':' + (s < 10 ? '0' : '') + s;
+        if (left <= 0) {
+            timerEl.textContent = 'Expired';
+            clearInterval(pollInterval);
+        }
+    }
+    tick();
+    setInterval(tick, 1000);
+}
+
+function pollStatus() {
+    if (!paymentId) return;
+    fetch('/billing/crypto/status/' + paymentId + '/')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        var badge = document.getElementById('status-badge');
+        badge.textContent = data.status;
+        badge.className = 'status-badge status-' + data.status;
+        if (data.credits_applied) {
+            clearInterval(pollInterval);
+            badge.textContent = 'confirmed';
+            badge.className = 'status-badge status-confirmed';
+            setTimeout(function() { window.location.href = '/user_admin/'; }, 2000);
+        }
+    })
+    .catch(function() {});
+}
+</script>
+</body>
+</html>

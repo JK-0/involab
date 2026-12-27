@@ -1,0 +1,10 @@
+# Keep local secrets, databases and caches out of the Docker image.
+.env
+.env.*
+!.env.example
+*.sqlite3
+media/
+staticfiles/
+**/__pycache__/
+*.pyc
+.git

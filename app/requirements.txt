@@ -1,0 +1,17 @@
+Django>=5.2,<6.0
+dj-database-url>=3.1
+python-dotenv>=0.19
+whitenoise[brotli]>=6.12
+django-storages[s3]>=1.14
+boto3>=1.24
+Pillow>=10.0
+django-ratelimit>=4.0
+weasyprint>=62.0
+psycopg2-binary>=2.9
+gunicorn>=22.0
+requests>=2.31
+stripe>=8,<11
+cryptography>=42
+openai>=1.40
+mcp>=1.0
+sentry-sdk[django]>=2.0,<3  # 3.x removed options used in settings.py

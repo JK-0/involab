@@ -1,0 +1,182 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block userlinks %}
+{% url 'billing_choose' as billing_url %}
+{% url 'billing_history' as history_url %}
+{% url 'ip_gateway_list' as gateways_url %}
+{% if billing_url %}<a href="{{ billing_url }}">{% trans "Buy Credits" %}</a> /{% endif %}
+{% if history_url %}<a href="{{ history_url }}">{% trans "History" %}</a> /{% endif %}
+{% if gateways_url %}<a href="{{ gateways_url }}">{% trans "Payment Gateways" %}</a> /{% endif %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.stat-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.1rem 1.4rem;
+}
+.stat-label {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #64748b;
+    margin-bottom: .35rem;
+}
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #1e293b;
+}
+.stat-card.overdue .stat-value  { color: #dc2626; }
+.stat-card.paid .stat-value     { color: #16a34a; }
+.stat-card.outstanding .stat-value { color: #d97706; }
+.stat-card.credits-ok .stat-value  { color: #16a34a; }
+.stat-card.credits-low .stat-value { color: #d97706; }
+.stat-card.credits-zero .stat-value { color: #dc2626; }
+
+.onboarding {
+    background: #eaf1f6;
+    border: 1px solid #c3d8e8;
+    border-radius: 10px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.5rem;
+}
+.onboarding-heading { font-weight: 700; font-size: 1rem; color: #1e293b; margin-bottom: .2rem; }
+.onboarding-sub { font-size: .85rem; color: #64748b; margin-bottom: 1.1rem; }
+.onboarding-steps { display: flex; flex-direction: column; gap: .65rem; }
+.onboarding-step { display: flex; align-items: center; gap: .8rem; font-size: .9rem; }
+.step-icon {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: .75rem; font-weight: 700;
+}
+.step-icon.done    { background: #16a34a; color: #fff; }
+.step-icon.active  { background: #417690; color: #fff; }
+.step-icon.pending { background: #e2e8f0; color: #94a3b8; }
+.step-text.done    { color: #64748b; text-decoration: line-through; }
+.step-text.active  { color: #1e293b; font-weight: 600; }
+.step-text.pending { color: #94a3b8; }
+.step-link { margin-left: auto; font-size: .8rem; color: #417690; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.step-link:hover { text-decoration: underline; }
+
+.banner {
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: .9rem;
+}
+.banner.warn  { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+.banner.error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.banner-text strong { font-weight: 700; }
+</style>
+
+{% if not setup.complete %}
+<div class="onboarding">
+    <div class="onboarding-heading">{% trans "Get started — 3 quick steps" %}</div>
+    <div class="onboarding-sub">{% trans "Set up your account to create your first invoice." %}</div>
+    <div class="onboarding-steps">
+
+        {% if setup.has_company %}
+            <div class="onboarding-step">
+                <div class="step-icon done">✓</div>
+                <span class="step-text done">{% trans "Add your company profile" %}</span>
+            </div>
+        {% else %}
+            <div class="onboarding-step">
+                <div class="step-icon active">1</div>
+                <span class="step-text active">{% trans "Add your company profile" %}</span>
+                <a class="step-link" href="/user_admin/db/company/add/">{% trans "Add company →" %}</a>
+            </div>
+        {% endif %}
+
+        {% if setup.has_client %}
+            <div class="onboarding-step">
+                <div class="step-icon done">✓</div>
+                <span class="step-text done">{% trans "Add your first client" %}</span>
+            </div>
+        {% elif setup.has_company %}
+            <div class="onboarding-step">
+                <div class="step-icon active">2</div>
+                <span class="step-text active">{% trans "Add your first client" %}</span>
+                <a class="step-link" href="/user_admin/db/client/add/">{% trans "Add client →" %}</a>
+            </div>
+        {% else %}
+            <div class="onboarding-step">
+                <div class="step-icon pending">2</div>
+                <span class="step-text pending">{% trans "Add your first client" %}</span>
+            </div>
+        {% endif %}
+
+        {% if setup.has_invoice %}
+            <div class="onboarding-step">
+                <div class="step-icon done">✓</div>
+                <span class="step-text done">{% trans "Create your first invoice" %}</span>
+            </div>
+        {% elif setup.has_company and setup.has_client %}
+            <div class="onboarding-step">
+                <div class="step-icon active">3</div>
+                <span class="step-text active">{% trans "Create your first invoice" %}</span>
+                <a class="step-link" href="/user_admin/db/invoice/add/">{% trans "Create invoice →" %}</a>
+            </div>
+        {% else %}
+            <div class="onboarding-step">
+                <div class="step-icon pending">3</div>
+                <span class="step-text pending">{% trans "Create your first invoice" %}</span>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endif %}
+
+{% if user_credits == 0 %}
+    <div class="banner error">
+        <span class="banner-text"><strong>Out of credits.</strong> You need credits to create invoices.</span>
+    </div>
+{% elif user_credits <= 3 %}
+    <div class="banner warn">
+        <span class="banner-text"><strong>Running low</strong> — {{ user_credits }} credit{{ user_credits|pluralize }} remaining.</span>
+    </div>
+{% endif %}
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">{% trans "Total Invoices" %}</div>
+        <div class="stat-value">{{ invoice_stats.total }}</div>
+    </div>
+    <div class="stat-card paid">
+        <div class="stat-label">{% trans "Paid" %}</div>
+        <div class="stat-value">{{ invoice_stats.paid }}</div>
+    </div>
+    <div class="stat-card outstanding">
+        <div class="stat-label">{% trans "Outstanding" %}</div>
+        <div class="stat-value">{{ invoice_stats.outstanding }}</div>
+    </div>
+    <div class="stat-card overdue">
+        <div class="stat-label">{% trans "Overdue" %}</div>
+        <div class="stat-value">{{ invoice_stats.overdue }}</div>
+    </div>
+    <div class="stat-card {% if user_credits == 0 %}credits-zero{% elif user_credits <= 3 %}credits-low{% else %}credits-ok{% endif %}">
+        <div class="stat-label">{% trans "Credits Left" %}</div>
+        <div class="stat-value">{{ user_credits }}</div>
+    </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

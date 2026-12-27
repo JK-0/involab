@@ -1,0 +1,24 @@
+# Local development with Docker.
+#   cp .env.example .env   # then fill in what you need (most values are optional)
+#   docker compose up
+# Secrets are read from .env, which is git-ignored. Never put real values here.
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8080"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      # Local HTTP: turn off HTTPS-only enforcement (production leaves these unset).
+      SECURE_SSL_REDIRECT: "false"
+      SESSION_COOKIE_SECURE: "false"
+      CSRF_COOKIE_SECURE: "false"
+      PORT: "8080"
+      DJANGO_SETTINGS_MODULE: "core.settings"
+    entrypoint: []
+    command: >
+      sh -c "python manage.py runserver 0.0.0.0:8080"
+    restart: unless-stopped

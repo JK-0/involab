@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security — {{ site_name }}</title>
+    <meta name="description" content="How {{ site_name }} protects your invoice and customer data: encryption in transit, authentication, hosting, backups, and responsible disclosure.">
+    <link rel="canonical" href="{{ site_url }}/security/">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23417690'/><text x='50' y='69' font-family='system-ui' font-size='52' font-weight='800' text-anchor='middle' fill='white'>IL</text></svg>">
+    <style>
+        :root { --primary: #417690; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --bg: #f8fafc; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; }
+        a { color: var(--primary); text-decoration: none; }
+        nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--border); }
+        .brand { font-weight: 700; font-size: 1.1rem; color: var(--primary); }
+        .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+        .nav-link { color: var(--muted); font-size: .9rem; }
+        .nav-link:hover { color: var(--text); }
+        .nav-link.active { color: var(--primary); }
+        .btn-outline {
+            display: inline-block; padding: .55rem 1.2rem;
+            border: 1.5px solid var(--primary); color: var(--primary);
+            border-radius: 6px; font-size: .9rem; font-weight: 500;
+            transition: background .15s, color .15s;
+        }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+        .container { max-width: 760px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+        h1 { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+        .lede { color: #334155; margin-bottom: 1rem; }
+        .date { color: var(--muted); font-size: .9rem; margin-bottom: 2.5rem; }
+        h2 { font-size: 1.2rem; font-weight: 700; margin: 2.25rem 0 .6rem; }
+        h3 { font-size: 1rem; font-weight: 600; margin: 1.25rem 0 .35rem; color: #334155; }
+        p, li { color: #334155; margin-bottom: .75rem; }
+        ul { padding-left: 1.5rem; }
+        .grid { display: grid; grid-template-columns: 180px 1fr; gap: .5rem 1.25rem; margin: .5rem 0 1rem; }
+        .grid dt { color: var(--muted); font-size: .9rem; }
+        .grid dd { color: #334155; font-size: .95rem; }
+        .callout {
+            background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--primary);
+            border-radius: 6px; padding: 1rem 1.15rem; margin: 1rem 0;
+        }
+        .callout p { margin-bottom: .35rem; }
+        .callout p:last-child { margin-bottom: 0; }
+        code { background: #eef2f7; padding: .1rem .35rem; border-radius: 4px; font-size: .88em; }
+        footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+    </style>
+    {% include '_analytics.html' %}
+</head>
+<body>
+
+{% include 'marketing/_navbar.html' %}
+
+<div class="container">
+    <h1>Security</h1>
+    <p class="lede">How we protect the invoices, clients, and company data you entrust to {{ site_name }}.</p>
+    <p class="date">Last updated: May 2026</p>
+
+    <p>{{ site_name }} stores financial data on behalf of small businesses and freelancers. We treat that responsibility seriously. This page describes — in plain language — the technical controls in place today, and the things we have not yet done so you can decide whether the product is a fit for your situation.</p>
+
+    <h2>Encryption in transit</h2>
+    <ul>
+        <li>All traffic to <code>involab.io</code> is served over HTTPS. Plain HTTP requests are redirected to HTTPS at the application layer.</li>
+        <li><strong>HSTS</strong> is enabled with a one-year max-age and <code>includeSubDomains</code>, so compliant browsers refuse to connect over HTTP after the first visit.</li>
+        <li>Session and CSRF cookies are flagged <code>Secure</code>, so they are only sent over TLS connections.</li>
+        <li>Connections to our database (Neon Postgres) and object storage (Backblaze B2) are made over TLS.</li>
+    </ul>
+
+    <h2>Authentication</h2>
+    <ul>
+        <li><strong>Passwordless sign-in.</strong> We do not store passwords. Sign-in uses a one-time code emailed to your address.</li>
+        <li>Sign-in codes expire after <strong>10 minutes</strong> and are invalidated once used.</li>
+        <li>Sign-in requests are <strong>rate-limited</strong> to 5 attempts per email + IP combination per 10-minute window to slow down brute-force and email-bombing attacks.</li>
+        <li>The administrative interface (<code>/admin/</code>) is separated from the user dashboard (<code>/user_admin/</code>). Access to the admin interface is restricted to staff accounts.</li>
+    </ul>
+
+    <h2>Application security</h2>
+    <ul>
+        <li>Built on <strong>Django 6</strong>, which provides CSRF protection, cookie-based sessions, parameterised ORM queries (mitigating SQL injection), and auto-escaping in templates (mitigating XSS) by default.</li>
+        <li>User-supplied invoice templates are rendered in a <strong>sandboxed Jinja environment</strong> so a malicious template cannot read application internals or the filesystem.</li>
+        <li>Private routes — <code>/admin/</code>, <code>/user_admin/</code>, <code>/api/</code>, <code>/otp_login/</code>, <code>/media/</code>, <code>/health/</code> — are excluded from search-engine indexing via <code>robots.txt</code>.</li>
+        <li>Dependencies are pinned and updated periodically. Container images are rebuilt on every push to <code>main</code>.</li>
+    </ul>
+
+    <h2>Where your data lives</h2>
+    <dl class="grid">
+        <dt>Application</dt><dd>Google Cloud Run, region <code>us-central1</code> (Iowa, USA)</dd>
+        <dt>Database</dt><dd>Neon serverless Postgres (managed, encrypted at rest)</dd>
+        <dt>File storage</dt><dd>Backblaze B2 (S3-compatible object storage), used for invoice PDFs and uploaded logos</dd>
+        <dt>Email delivery</dt><dd>Resend (sign-in codes only — no marketing email)</dd>
+        <dt>Analytics</dt><dd>Google Analytics 4 (aggregate page-view metrics; no invoice or client data is sent)</dd>
+    </dl>
+    <p>Each of these providers operates its own security and compliance program. Encryption-at-rest of database storage and object storage is handled by Neon and Backblaze respectively.</p>
+
+    <h2>Backups and recovery</h2>
+    <ul>
+        <li>Our managed Postgres provider performs continuous backups with point-in-time recovery, allowing us to restore data to a recent moment if necessary.</li>
+        <li>Object storage (PDFs, logos) is durable by design on Backblaze B2.</li>
+        <li>We do not currently offer self-serve restore. If you accidentally delete data, contact <a href="mailto:support@involab.io">support@involab.io</a> as soon as possible and we will assess whether recovery is feasible.</li>
+    </ul>
+
+    <h2>Access control inside the company</h2>
+    <p>{{ site_name }} is operated by a single individual (see our <a href="/privacy/">Privacy Policy</a> for the legal entity). Production database and infrastructure access is restricted to that operator. Customer data is not browsed except when needed to investigate a support request you have raised, or to investigate an incident.</p>
+
+    <h2>Your data, your control</h2>
+    <ul>
+        <li><strong>Export.</strong> You can download any invoice as a PDF from your dashboard. Bulk export of all your data (invoices, clients, company profiles) is available on request via <a href="mailto:support@involab.io">support@involab.io</a> while the in-product export is being built.</li>
+        <li><strong>Deletion.</strong> You may request deletion of your account and associated data at any time by emailing <a href="mailto:privacy@involab.io">privacy@involab.io</a>. We will action requests within 30 days and confirm by email.</li>
+        <li><strong>Access &amp; correction.</strong> You can edit invoices, clients, and your company profile directly from the dashboard at any time.</li>
+    </ul>
+
+    <h2>Responsible disclosure</h2>
+    <div class="callout">
+        <p>If you believe you've found a security vulnerability in {{ site_name }}, please report it to <a href="mailto:security@involab.io"><strong>security@involab.io</strong></a> rather than opening a public issue.</p>
+        <p>Please include enough detail to reproduce the issue. We aim to acknowledge reports within 3 business days. We do not currently run a paid bounty program, but we will credit researchers who report valid issues (with your permission) once a fix has shipped.</p>
+        <p>Please do not run automated scanners against the production service, attempt to access data that does not belong to you, or perform denial-of-service testing.</p>
+    </div>
+
+    <h2>What we have <em>not</em> done yet</h2>
+    <p>We believe transparency about gaps is more useful than vague claims. As of the date above, the following are <strong>not</strong> in place:</p>
+    <ul>
+        <li>No SOC 2, ISO 27001, or similar third-party audit. {{ site_name }} is operated by a small team and has not yet pursued formal certification.</li>
+        <li>No second factor beyond email-based one-time codes (TOTP / hardware keys are on the roadmap).</li>
+        <li>No public uptime/status page yet — we monitor the service privately and notify affected users by email if there is an outage that impacts them.</li>
+        <li>No formal external penetration test on file.</li>
+    </ul>
+    <p>If any of these are blockers for your use case, we'd rather you know up front. Email <a href="mailto:support@involab.io">support@involab.io</a> and we can discuss your requirements.</p>
+
+    <h2>Incident response</h2>
+    <p>If we discover a security incident that affects your data, we will notify affected users by email without undue delay, describe what happened, what data was involved, and what we are doing about it. Where applicable laws require notice to a regulator (e.g. GDPR), we will comply.</p>
+
+    <h2>Contact</h2>
+    <ul>
+        <li>Security reports: <a href="mailto:security@involab.io">security@involab.io</a></li>
+        <li>Privacy / data requests: <a href="mailto:privacy@involab.io">privacy@involab.io</a></li>
+        <li>General support: <a href="mailto:support@involab.io">support@involab.io</a></li>
+    </ul>
+</div>
+
+{% include 'marketing/_footer.html' %}
+{% include '_cookie_consent.html' %}
+</body>
+</html>

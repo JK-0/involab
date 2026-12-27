@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy — {{ site_name }}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23417690'/><text x='50' y='69' font-family='system-ui' font-size='52' font-weight='800' text-anchor='middle' fill='white'>IL</text></svg>">
+    <style>
+        :root { --primary: #417690; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --bg: #f8fafc; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; }
+        a { color: var(--primary); text-decoration: none; }
+        nav { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--border); }
+        .brand { font-weight: 700; font-size: 1.1rem; color: var(--primary); }
+        .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+        .nav-link { color: var(--muted); font-size: .9rem; }
+        .nav-link:hover { color: var(--text); }
+        .nav-link.active { color: var(--primary); }
+        .btn-outline {
+            display: inline-block; padding: .55rem 1.2rem;
+            border: 1.5px solid var(--primary); color: var(--primary);
+            border-radius: 6px; font-size: .9rem; font-weight: 500;
+            transition: background .15s, color .15s;
+        }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+        .container { max-width: 720px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+        h1 { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+        .date { color: var(--muted); font-size: .9rem; margin-bottom: 2.5rem; }
+        h2 { font-size: 1.15rem; font-weight: 700; margin: 2rem 0 .5rem; }
+        p, li { color: #334155; margin-bottom: .75rem; }
+        ul { padding-left: 1.5rem; }
+        footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+    </style>
+    {% include '_analytics.html' %}
+</head>
+<body>
+
+{% include 'marketing/_navbar.html' %}
+
+<div class="container">
+    <h1>Privacy Policy</h1>
+    <p class="date">Last updated: April 2026</p>
+
+    <p>{{ site_name }} is operated by <strong>JAY JITENDRA KOTADIYA</strong> (GSTIN: 27EBKPK0050B1Z5). In this policy, "we", "us", or "our" refers to the operator. This page explains what information we collect, how we use it, and your rights.</p>
+
+    <h2>Information We Collect</h2>
+    <ul>
+        <li><strong>Email address</strong> — collected when you sign in. Used solely for sending your one-time sign-in code.</li>
+        <li><strong>Invoice data</strong> — company details, client information, and invoices you create are stored to provide the service.</li>
+        <li><strong>Usage data</strong> — standard server logs (IP address, browser type, pages visited) for security and performance monitoring.</li>
+    </ul>
+
+    <h2>How We Use Your Information</h2>
+    <ul>
+        <li>To authenticate you via one-time email codes.</li>
+        <li>To store and retrieve your invoices, clients, and company profiles.</li>
+        <li>To send transactional emails (sign-in codes only — no marketing emails).</li>
+    </ul>
+
+    <h2>Third-Party Services</h2>
+    <ul>
+        <li><strong>Resend</strong> (resend.com) — used to deliver sign-in code emails. Your email address is shared with Resend solely for this purpose.</li>
+        <li><strong>Google Cloud</strong> — the application and database are hosted on Google Cloud Run and Google Cloud infrastructure.</li>
+        <li><strong>Backblaze B2</strong> — generated PDF invoices may be stored temporarily in Backblaze B2 object storage.</li>
+        <li><strong>Google Analytics</strong> (analytics.google.com) — we use Google Analytics 4 to understand how visitors use the site (pages visited, session duration, referral source). No personally identifiable information is sent to Google Analytics. You can opt out via the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics Opt-out Browser Add-on</a>.</li>
+    </ul>
+
+    <h2>Data Retention</h2>
+    <p>Your account and invoice data is retained as long as your account is active. You may request deletion at any time by contacting us.</p>
+
+    <h2>Cookies</h2>
+    <p>We use a session cookie to keep you signed in. We also use Google Analytics cookies (<code>_ga</code>, <code>_ga_*</code>) to measure site usage. These are analytics cookies only — no advertising or cross-site tracking cookies are used.</p>
+
+    <h2>Your Rights</h2>
+    <p>You may request access to, correction of, or deletion of your personal data at any time by emailing us at <a href="mailto:privacy@involab.io">privacy@involab.io</a>.</p>
+
+    <h2>Changes</h2>
+    <p>We may update this policy occasionally. Continued use of the service after changes constitutes acceptance of the updated policy.</p>
+
+    <h2>Contact</h2>
+    <p>Questions? Email <a href="mailto:privacy@involab.io">privacy@involab.io</a>.</p>
+</div>
+
+{% include 'marketing/_footer.html' %}
+{% include '_cookie_consent.html' %}
+</body>
+</html>

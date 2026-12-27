@@ -1,0 +1,15 @@
+{% comment %}
+Optional plug-in partial. Include from the invoice detail template:
+
+    {% include 'invoice_payments/_pay_button.html' with invoice=invoice %}
+
+Renders a link to the per-invoice payment hub. Renders nothing if no
+``invoice`` is in context, so a missing/incomplete include never breaks.
+{% endcomment %}
+{% if invoice %}
+  <a href="{% url 'ip_invoice_payments' invoice.pk %}"
+     style="display:inline-block;padding:.5rem 1rem;background:#635bff;color:#fff;
+            border-radius:8px;text-decoration:none;font-weight:600;font-size:.85rem;">
+    Collect payment online
+  </a>
+{% endif %}

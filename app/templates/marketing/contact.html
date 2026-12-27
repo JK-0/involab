@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Support — {{ site_name }}</title>
+    <meta name="description" content="Get in touch with the {{ site_name }} support team.">
+    <link rel="canonical" href="{{ site_url }}/contact/">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23417690'/><text x='50' y='69' font-family='system-ui' font-size='52' font-weight='800' text-anchor='middle' fill='white'>IL</text></svg>">
+    <style>
+        :root {
+            --primary: #417690;
+            --primary-dark: #2d5270;
+            --primary-light: #eaf1f6;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f8fafc;
+            --error: #dc2626;
+            --error-bg: #fef2f2;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
+        a { color: inherit; text-decoration: none; }
+
+        nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 10;
+        }
+        .brand { font-weight: 700; font-size: 1.1rem; color: var(--primary); letter-spacing: -.01em; }
+        .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+        .nav-link { color: var(--muted); font-size: .9rem; }
+        .nav-link:hover { color: var(--text); }
+        .nav-link.active { color: var(--primary); }
+        .btn-outline {
+            display: inline-block; padding: .55rem 1.2rem;
+            border: 1.5px solid var(--primary); color: var(--primary);
+            border-radius: 6px; font-size: .9rem; font-weight: 500;
+            transition: background .15s, color .15s;
+        }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+
+        .container { max-width: 680px; margin: 0 auto; padding: 0 1.5rem; }
+
+        .page-header {
+            background: #fff; padding: 3rem 1.5rem 2.5rem;
+            border-bottom: 1px solid var(--border); text-align: center;
+        }
+        .page-header h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .5rem; }
+        .page-header p { color: var(--muted); font-size: 1rem; }
+
+        .contact-wrap { padding: 3rem 0 4rem; }
+
+        .alert {
+            padding: 1.1rem 1.25rem; border-radius: 8px; margin-bottom: 2rem;
+            font-size: .95rem; display: flex; align-items: flex-start; gap: .75rem;
+        }
+        .alert-success { background: var(--success-bg); border: 1px solid #bbf7d0; color: var(--success); }
+        .alert-success svg { flex-shrink: 0; width: 20px; height: 20px; stroke: var(--success); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        .card {
+            background: #fff; border: 1px solid var(--border); border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .4rem; }
+        input, textarea {
+            width: 100%; padding: .65rem .85rem;
+            border: 1.5px solid var(--border); border-radius: 6px;
+            font-family: inherit; font-size: .95rem; color: var(--text);
+            background: #fff; transition: border-color .15s;
+        }
+        input:focus, textarea:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(65,118,144,.12);
+        }
+        input.is-error, textarea.is-error { border-color: var(--error); }
+        textarea { resize: vertical; min-height: 140px; }
+        .field-error { color: var(--error); font-size: .82rem; margin-top: .3rem; }
+
+        .btn-submit {
+            display: inline-block; width: 100%; padding: .75rem 1.5rem;
+            background: var(--primary); color: #fff;
+            border: none; border-radius: 6px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: background .15s;
+        }
+        .btn-submit:hover { background: var(--primary-dark); }
+
+        .support-meta {
+            margin-top: 2rem; text-align: center; font-size: .875rem; color: var(--muted);
+        }
+        .support-meta a { color: var(--primary); }
+        .support-meta a:hover { text-decoration: underline; }
+
+        footer { background: #fff; border-top: 1px solid var(--border); padding: 1.5rem; text-align: center; font-size: .85rem; color: var(--muted); }
+        footer a { color: var(--primary); }
+        footer a:hover { text-decoration: underline; }
+    </style>
+    {% include '_analytics.html' %}
+</head>
+<body>
+
+{% include 'marketing/_navbar.html' with active_page='contact' %}
+
+<div class="page-header">
+    <div class="container">
+        <h1>Contact Support</h1>
+        <p>Have a question or need help? We'll get back to you as soon as possible.</p>
+    </div>
+</div>
+
+<div class="contact-wrap">
+    <div class="container">
+
+        {% if sent %}
+        <div class="alert alert-success">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div>
+                <strong>Message sent!</strong> Thanks for reaching out — we'll reply to your email within 1 business day.
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="id_name">Your name</label>
+                    <input type="text" id="id_name" name="name" value="{{ form.name|default:'' }}"
+                           class="{% if errors.name %}is-error{% endif %}"
+                           placeholder="Jane Smith" autocomplete="name">
+                    {% if errors.name %}<p class="field-error">{{ errors.name }}</p>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_email">Email address</label>
+                    <input type="email" id="id_email" name="email" value="{{ form.email|default:'' }}"
+                           class="{% if errors.email %}is-error{% endif %}"
+                           placeholder="jane@example.com" autocomplete="email">
+                    {% if errors.email %}<p class="field-error">{{ errors.email }}</p>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_subject">Subject</label>
+                    <input type="text" id="id_subject" name="subject" value="{{ form.subject|default:'' }}"
+                           class="{% if errors.subject %}is-error{% endif %}"
+                           placeholder="Brief description of your question">
+                    {% if errors.subject %}<p class="field-error">{{ errors.subject }}</p>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_message">Message</label>
+                    <textarea id="id_message" name="message"
+                              class="{% if errors.message %}is-error{% endif %}"
+                              placeholder="Describe your issue or question in detail...">{{ form.message|default:'' }}</textarea>
+                    {% if errors.message %}<p class="field-error">{{ errors.message }}</p>{% endif %}
+                </div>
+
+                <button type="submit" class="btn-submit">Send message</button>
+            </form>
+        </div>
+
+        <p class="support-meta">
+            You can also email us directly at
+            <a href="mailto:support@involab.io">support@involab.io</a>
+        </p>
+        {% endif %}
+
+    </div>
+</div>
+
+{% include 'marketing/_footer.html' %}
+
+{% include '_cookie_consent.html' %}
+</body>
+</html>

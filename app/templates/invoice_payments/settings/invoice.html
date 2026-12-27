@@ -1,0 +1,95 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Invoice" %} {{ invoice.invoice_number }} — {% trans "payments" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block userlinks %}
+{% url 'billing_choose' as billing_url %}
+{% url 'billing_history' as history_url %}
+{% url 'ip_gateway_list' as gateways_url %}
+{% if billing_url %}<a href="{{ billing_url }}">{% trans "Buy Credits" %}</a> /{% endif %}
+{% if history_url %}<a href="{{ history_url }}">{% trans "History" %}</a> /{% endif %}
+{% if gateways_url %}<a href="{{ gateways_url }}">{% trans "Payment Gateways" %}</a> /{% endif %}
+{{ block.super }}
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'user_admin:index' %}">{% trans 'Home' %}</a>
+  &rsaquo; <a href="{% url 'ip_gateway_list' %}">{% trans 'Payment gateways' %}</a>
+  &rsaquo; {% trans 'Invoice' %} {{ invoice.invoice_number }}
+</div>
+{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .ip-panel { background:var(--body-bg); color:var(--body-fg);
+              border:1px solid var(--border-color); border-radius:10px;
+              padding:1.25rem 1.5rem; margin-bottom:1.25rem; max-width:760px; }
+  .ip-panel h2 { font-size:1rem; margin-top:0; color:var(--body-fg); }
+  .ip-table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  .ip-table th, .ip-table td { text-align:left; padding:.5rem .4rem;
+                               border-bottom:1px solid var(--hairline-color); }
+  .ip-table th { color:var(--body-quiet-color); font-weight:600; }
+  .ip-btn, .ip-btn:link, .ip-btn:visited {
+    display:inline-block; padding:.6rem 1.2rem; background:#635bff; color:#fff;
+    border:0; border-radius:8px; text-decoration:none; font-weight:600;
+    font-size:.88rem; line-height:1.2; cursor:pointer;
+    box-shadow:0 1px 2px rgba(99,91,255,.35);
+    transition:background .15s ease, box-shadow .15s ease, transform .05s ease; }
+  .ip-btn:hover { background:#5147e6; color:#fff;
+                  box-shadow:0 3px 12px rgba(99,91,255,.45); }
+  .ip-btn:active { transform:translateY(1px); }
+  .ip-muted { color:var(--body-quiet-color); font-size:.88rem; }
+  .ip-linkbox { font-family:monospace; font-size:.82rem; background:var(--darkened-bg);
+                color:var(--body-fg); padding:.55rem .7rem; border-radius:6px;
+                word-break:break-all; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>{% trans "Invoice" %} {{ invoice.invoice_number }} — {% trans "online payment" %}</h1>
+
+{% if not payments_enabled %}
+  <div class="ip-panel"><strong>Online payments are not enabled on this platform.</strong></div>
+{% elif not has_gateway %}
+  <div class="ip-panel">
+    <p>You have not connected a payment account yet.</p>
+    <a class="ip-btn" href="{% url 'ip_gateway_list' %}">Connect a payment account</a>
+  </div>
+{% else %}
+  <div class="ip-panel">
+    <h2>Payment link</h2>
+    {% if link %}
+      <p class="ip-muted">Share this link with your client so they can pay online:</p>
+      <p class="ip-linkbox">{{ pay_url }}</p>
+    {% else %}
+      <p class="ip-muted">No payment link has been created for this invoice yet.</p>
+      <form method="post" action="{% url 'ip_create_link' invoice.pk %}">
+        {% csrf_token %}
+        <button class="ip-btn" type="submit">Create payment link</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="ip-panel">
+  <h2>Payment history</h2>
+  {% if payments %}
+    <table class="ip-table">
+      <tr><th>Reference</th><th>Amount</th><th>Status</th><th>Payer</th><th>Created</th></tr>
+      {% for p in payments %}
+        <tr>
+          <td>{{ p.provider_payment_id|truncatechars:24 }}</td>
+          <td>{{ p.currency }} {{ p.amount }}</td>
+          <td>{{ p.get_status_display }}</td>
+          <td>{{ p.payer_email|default:"—" }}</td>
+          <td>{{ p.created_at }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="ip-muted">No payment attempts recorded for this invoice yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

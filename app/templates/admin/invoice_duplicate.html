@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main" style="max-width:600px;">
+
+  <p style="color:#555;">
+    Create a draft copy of this invoice, including all line items. The copy
+    starts with status <strong>Draft</strong>, today's date, and a new invoice
+    number. Totals are recalculated automatically.
+  </p>
+
+  <table style="margin:1rem 0;border-collapse:collapse;font-size:.9rem;">
+    <tr><td style="padding:4px 16px 4px 0;color:#888;">Invoice</td>
+        <td style="padding:4px 0;font-weight:600;">{{ invoice.invoice_number }}</td></tr>
+    <tr><td style="padding:4px 16px 4px 0;color:#888;">Company</td>
+        <td style="padding:4px 0;">{{ invoice.company.name }}</td></tr>
+    <tr><td style="padding:4px 16px 4px 0;color:#888;">Amount</td>
+        <td style="padding:4px 0;">{{ invoice.currency }} {{ invoice.total_amount }}</td></tr>
+  </table>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="submit-row">
+      <input type="submit" value="Duplicate invoice" class="default">
+      <a href="../../" class="button cancel-link">Cancel</a>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

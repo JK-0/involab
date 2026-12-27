@@ -1,0 +1,45 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main" style="max-width:600px;">
+
+  <p style="color:#555;">
+    Email this invoice to your client as a PDF attachment. Replies go to your
+    own email address.
+  </p>
+
+  <table style="margin:1rem 0;border-collapse:collapse;font-size:.9rem;">
+    <tr><td style="padding:4px 16px 4px 0;color:#888;">Invoice</td>
+        <td style="padding:4px 0;font-weight:600;">{{ invoice.invoice_number }}</td></tr>
+    <tr><td style="padding:4px 16px 4px 0;color:#888;">Company</td>
+        <td style="padding:4px 0;">{{ invoice.company.name }}</td></tr>
+    <tr><td style="padding:4px 16px 4px 0;color:#888;">Amount</td>
+        <td style="padding:4px 0;">{{ invoice.currency }} {{ invoice.total_amount }}</td></tr>
+  </table>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <fieldset class="module aligned">
+      <div class="form-row">
+        <label for="id_recipient" class="required">Recipient email:</label>
+        <input type="email" name="recipient" id="id_recipient"
+               value="{{ recipient }}" required autofocus
+               style="width:100%;max-width:420px;">
+      </div>
+      <div class="form-row">
+        <label for="id_message">Message (optional):</label>
+        <textarea name="message" id="id_message" rows="4"
+                  style="width:100%;max-width:420px;"
+                  placeholder="A short note shown above the invoice in the email.">{{ message }}</textarea>
+      </div>
+    </fieldset>
+
+    <div class="submit-row">
+      <input type="submit" value="Send invoice" class="default">
+      <a href="../../" class="button cancel-link">Cancel</a>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

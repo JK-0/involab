@@ -1,0 +1,10 @@
+{% if adsense_publisher_id %}<meta name="google-adsense-account" content="{{ adsense_publisher_id }}">{% endif %}
+<meta name="monetag" content="6a02acc037a33884b2265404f55a7fb9">
+{% if ga_measurement_id %}<meta name="ga-id" content="{{ ga_measurement_id }}">{% endif %}
+<script>
+/* Stub so gtag_event calls queued before consent are silently dropped. */
+window.gtag = window.gtag || function () {};
+function gtag_event(name, params) {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+}
+</script>

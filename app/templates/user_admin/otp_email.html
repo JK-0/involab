@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your InvoLab sign-in code</title>
+</head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#1e293b;">
+
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:40px 16px;">
+  <tr>
+    <td align="center">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+
+        <!-- Logo / brand -->
+        <tr>
+          <td align="center" style="padding-bottom:24px;">
+            <table cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="background:#417690;border-radius:10px;padding:10px 20px;">
+                  <span style="font-size:1.2rem;font-weight:800;color:#fff;letter-spacing:.5px;">InvoLab</span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Card -->
+        <tr>
+          <td style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:40px 36px;">
+
+            <p style="margin:0 0 8px;font-size:1.1rem;font-weight:700;color:#1e293b;">Your sign-in code</p>
+            <p style="margin:0 0 28px;font-size:.9rem;color:#64748b;line-height:1.5;">
+              Use the code below to sign in to InvoLab. It expires in <strong>10 minutes</strong>.
+            </p>
+
+            <!-- OTP code -->
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+              <tr>
+                <td align="center" style="background:#eaf1f6;border-radius:8px;padding:20px;">
+                  <span style="font-size:2.4rem;font-weight:800;letter-spacing:.25em;color:#417690;font-variant-numeric:tabular-nums;">{{ token }}</span>
+                </td>
+              </tr>
+            </table>
+
+            <p style="margin:0 0 6px;font-size:.82rem;color:#94a3b8;line-height:1.5;">
+              If you didn't request this code, you can safely ignore this email.
+              Someone may have entered your email address by mistake.
+            </p>
+
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td align="center" style="padding-top:24px;">
+            <p style="margin:0;font-size:.78rem;color:#94a3b8;">
+              &copy; InvoLab{% if site_url %} &mdash;
+              <a href="{{ site_url }}" style="color:#417690;text-decoration:none;">{{ site_url }}</a>{% endif %}
+            </p>
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>

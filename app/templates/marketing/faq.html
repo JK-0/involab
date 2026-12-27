@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ — {{ site_name }}</title>
+    <meta name="description" content="Frequently asked questions about {{ site_name }} — billing, invoices, PDF export, GST, API access, and account management.">
+    <meta property="og:title" content="FAQ — {{ site_name }}">
+    <meta property="og:description" content="Frequently asked questions about {{ site_name }}.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ site_url }}/faq/">
+    {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+    <link rel="canonical" href="{{ site_url }}/faq/">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23417690'/><text x='50' y='69' font-family='system-ui' font-size='52' font-weight='800' text-anchor='middle' fill='white'>IL</text></svg>">
+    <style>
+        :root { --primary:#417690;--primary-dark:#2d5270;--primary-light:#eaf1f6;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--bg:#f8fafc; }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);line-height:1.7}
+        a{color:var(--primary);text-decoration:none}
+        a:hover{text-decoration:underline}
+        nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+        .brand{font-weight:700;font-size:1.1rem;color:var(--primary);letter-spacing:-.01em;text-decoration:none}
+        .nav-links{display:flex;align-items:center;gap:1.5rem}
+        .nav-link{color:var(--muted);font-size:.9rem;text-decoration:none}
+        .nav-link:hover{color:var(--text)}
+        .btn{display:inline-block;padding:.65rem 1.4rem;background:var(--primary);color:#fff;border-radius:6px;font-size:.95rem;font-weight:500;text-decoration:none}
+        .btn:hover{background:var(--primary-dark);color:#fff;text-decoration:none}
+        .btn-outline{display:inline-block;padding:.55rem 1.2rem;border:1.5px solid var(--primary);color:var(--primary);border-radius:6px;font-size:.9rem;font-weight:500;text-decoration:none}
+        .btn-outline:hover{background:var(--primary);color:#fff;text-decoration:none}
+        .page-header{background:#fff;border-bottom:1px solid var(--border);padding:3rem 1.5rem 2.5rem}
+        .container{max-width:760px;margin:0 auto;padding:0 1.5rem}
+        h1{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;letter-spacing:-.02em;margin-bottom:.4rem}
+        .subtitle{font-size:1rem;color:var(--muted)}
+        .faq-body{padding:2.5rem 1.5rem 5rem}
+        .faq-group{margin-bottom:2.5rem}
+        .faq-group-title{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:1rem}
+        .faq-list{display:flex;flex-direction:column;gap:.6rem}
+        details{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+        details summary{padding:1rem 1.25rem;font-weight:600;font-size:.95rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+        details summary::-webkit-details-marker{display:none}
+        details summary::after{content:'+';font-size:1.3rem;color:var(--primary);font-weight:400}
+        details[open] summary::after{content:'−'}
+        .faq-answer{padding:.9rem 1.25rem 1.1rem;font-size:.9rem;color:var(--muted);line-height:1.7;border-top:1px solid var(--border)}
+        .contact-cta{background:var(--primary-light);border-radius:12px;padding:1.75rem;margin-top:2.5rem;text-align:center}
+        .contact-cta p{font-size:.95rem;color:var(--text);margin-bottom:.9rem}
+        footer{background:#fff;border-top:1px solid var(--border);padding:1.5rem;text-align:center;font-size:.85rem;color:var(--muted)}
+        footer a{color:var(--primary)}
+        footer a:hover{text-decoration:underline}
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type":"Question","name":"Is {{ site_name|escapejs }} free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every new account starts with 10 free invoice credits. Paid credit packs are available if you need more."}},
+        {"@type":"Question","name":"Do I need to create a password?","acceptedAnswer":{"@type":"Answer","text":"No. {{ site_name|escapejs }} uses passwordless login — enter your email and you receive a 6-digit one-time code. No password to create or remember."}},
+        {"@type":"Question","name":"Can I create GST invoices for India?","acceptedAnswer":{"@type":"Answer","text":"Yes. Store your GSTIN on your company profile and your client's GST number on their record. Both print on the invoice automatically. You can also add a second tax ID such as PAN or CIN."}},
+        {"@type":"Question","name":"How do I download an invoice as a PDF?","acceptedAnswer":{"@type":"Answer","text":"Open the invoice in your dashboard and click the PDF button — the file downloads instantly. PDFs can also be fetched via the REST API."}},
+        {"@type":"Question","name":"Can I email an invoice to my client?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click the Send button on any invoice, confirm the recipient, and add an optional note. {{ site_name|escapejs }} emails the invoice as a PDF attachment, with replies directed to your own email address, and records every send in your email log."}},
+        {"@type":"Question","name":"What currencies does {{ site_name|escapejs }} support?","acceptedAnswer":{"@type":"Answer","text":"Any currency. You set the currency code (e.g. USD, INR, EUR, GBP, AED) per invoice. The symbol is printed as-is — there is no conversion or restriction."}},
+        {"@type":"Question","name":"Can I use my own invoice design?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can create a fully custom HTML template with your own layout, fonts, colours, and field placement. Five polished system templates are also available to use out of the box."}},
+        {"@type":"Question","name":"Can I manage multiple companies in one account?","acceptedAnswer":{"@type":"Answer","text":"Yes. Create as many company profiles as you need. Each invoice is linked to the company that issues it, keeping your records organised across businesses and freelance contracts."}},
+        {"@type":"Question","name":"Is there an API to automate invoice creation?","acceptedAnswer":{"@type":"Answer","text":"Yes. {{ site_name|escapejs }} provides a REST API and an MCP server for Claude AI integration. Generate an API key from your dashboard, then create clients, companies, and invoices — and download PDFs — all without a browser."}},
+        {"@type":"Question","name":"How do I add bank details to an invoice?","acceptedAnswer":{"@type":"Answer","text":"Add your bank account details to your company profile (account holder, account number, bank name, IFSC/SWIFT/routing code). Templates that support it will print the details automatically."}},
+        {"@type":"Question","name":"Is my data secure?","acceptedAnswer":{"@type":"Answer","text":"Yes. All data is transmitted over HTTPS. Invoices and uploads are stored on encrypted cloud storage. Passwordless login means there is no stored password to compromise."}}
+      ]
+    }
+    </script>
+    {% include '_analytics.html' %}
+</head>
+<body>
+
+{% include 'marketing/_navbar.html' with active_page='faq' %}
+
+<div class="page-header">
+    <div class="container">
+        <h1>Frequently asked questions</h1>
+        <p class="subtitle">Can't find the answer? <a href="/contact/">Contact support</a> — we reply within one business day.</p>
+    </div>
+</div>
+
+<div class="faq-body">
+    <div class="container">
+
+        <div class="faq-group">
+            <p class="faq-group-title">Account &amp; Pricing</p>
+            <div class="faq-list">
+                <details>
+                    <summary>Is {{ site_name }} free to use?</summary>
+                    <div class="faq-answer">Yes. Every new account starts with 10 free invoice credits. Paid credit packs are available if you need more volume.</div>
+                </details>
+                <details>
+                    <summary>Do I need to create a password or fill out a registration form?</summary>
+                    <div class="faq-answer">No. {{ site_name }} uses passwordless login — enter your email and you receive a 6-digit one-time code. No password to create or remember, ever.</div>
+                </details>
+                <details>
+                    <summary>Is my data secure?</summary>
+                    <div class="faq-answer">Yes. All data is transmitted over HTTPS. Invoices and file uploads are stored on encrypted cloud storage. Because there is no password, there is nothing for an attacker to steal from a breach.</div>
+                </details>
+            </div>
+        </div>
+
+        <div class="faq-group">
+            <p class="faq-group-title">Invoices &amp; PDF</p>
+            <div class="faq-list">
+                <details>
+                    <summary>How do I download an invoice as a PDF?</summary>
+                    <div class="faq-answer">Open the invoice in your dashboard and click the PDF button — the file downloads instantly. PDFs are also available via the <a href="/docs/">REST API</a>.</div>
+                </details>
+                <details>
+                    <summary>Can I email an invoice to my client?</summary>
+                    <div class="faq-answer">Yes. Click the Send button on any invoice, confirm the recipient, and add an optional note — {{ site_name }} emails the invoice as a PDF attachment. Replies go to your own email address, and every send is recorded in your email log.</div>
+                </details>
+                <details>
+                    <summary>Can my clients pay invoices online?</summary>
+                    <div class="faq-answer">Yes. Connect your own Stripe or PayPal account from the Payment Gateways page, then add a payment link to any invoice. Your client opens the link and pays securely — funds settle directly into your own account, and the invoice is marked Paid automatically once the payment clears.</div>
+                </details>
+                <details>
+                    <summary>What currencies does {{ site_name }} support?</summary>
+                    <div class="faq-answer">Any currency. Set the currency code (e.g. USD, INR, EUR, GBP, AED) per invoice. There is no conversion or restriction on which code you use.</div>
+                </details>
+                <details>
+                    <summary>Can I create GST invoices for India?</summary>
+                    <div class="faq-answer">Yes. Store your GSTIN on your company profile and your client's GST number on their record. Both print on the invoice automatically. You can also add a second tax ID such as PAN or CIN.</div>
+                </details>
+                <details>
+                    <summary>How do I add bank details to an invoice?</summary>
+                    <div class="faq-answer">Add your bank account details to your company profile — account holder name, account number, bank name, and your routing code (IFSC, SWIFT, ABA, etc.). Templates that support bank details will print them automatically.</div>
+                </details>
+                <details>
+                    <summary>Can I apply both a tax rate and a discount?</summary>
+                    <div class="faq-answer">Yes. Each invoice has a tax rate (percentage applied to the subtotal) and a flat discount amount deducted from the total. Both are optional.</div>
+                </details>
+            </div>
+        </div>
+
+        <div class="faq-group">
+            <p class="faq-group-title">Templates &amp; Design</p>
+            <div class="faq-list">
+                <details>
+                    <summary>Can I use my own invoice design?</summary>
+                    <div class="faq-answer">Yes. Create a fully custom HTML template with your own layout, fonts, colours, and field placement using template variables like <code>{% verbatim %}{{ invoice.invoice_number }}{% endverbatim %}</code>. Five polished system templates are also available out of the box.</div>
+                </details>
+                <details>
+                    <summary>Can I add my company logo to invoices?</summary>
+                    <div class="faq-answer">Yes. Upload a logo to your company profile. Templates that include <code>{% verbatim %}{{ company.logo }}{% endverbatim %}</code> will display it automatically.</div>
+                </details>
+            </div>
+        </div>
+
+        <div class="faq-group">
+            <p class="faq-group-title">Companies &amp; Clients</p>
+            <div class="faq-list">
+                <details>
+                    <summary>Can I manage multiple companies in one account?</summary>
+                    <div class="faq-answer">Yes. Create as many company profiles as you need. Each invoice is linked to the company that issues it, keeping records organised across businesses and freelance contracts.</div>
+                </details>
+                <details>
+                    <summary>Can I save client details for reuse?</summary>
+                    <div class="faq-answer">Yes. Add clients to your client directory once — name, email, address, country, GST number — and select them when building any future invoice.</div>
+                </details>
+            </div>
+        </div>
+
+        <div class="faq-group">
+            <p class="faq-group-title">API &amp; Automation</p>
+            <div class="faq-list">
+                <details>
+                    <summary>Is there an API to automate invoice creation?</summary>
+                    <div class="faq-answer">Yes. {{ site_name }} provides a REST API secured with an API key. Generate a key from your dashboard, then create clients, companies, and invoices — and download PDFs — all without a browser. See the <a href="/docs/">API documentation</a>.</div>
+                </details>
+                <details>
+                    <summary>Can I use {{ site_name }} with Claude AI?</summary>
+                    <div class="faq-answer">Yes. The <a href="/docs/mcp/">MCP server</a> lets Claude create and manage invoices on your behalf via natural language. Connect it through Claude Desktop or any MCP-compatible client using your API key.</div>
+                </details>
+            </div>
+        </div>
+
+        <div class="contact-cta">
+            <p>Still have a question? We are happy to help.</p>
+            <a href="/contact/" class="btn">Contact support</a>
+        </div>
+
+    </div>
+</div>
+
+{% include 'marketing/_footer.html' %}
+{% include '_cookie_consent.html' %}
+</body>
+</html>

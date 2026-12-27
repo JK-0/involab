@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+
+{# Project override of the stock admin/base_site.html. It replicates the
+   stock branding/title blocks verbatim, then injects the floating AI
+   assistant widget into the footer of every user_admin page. The widget
+   include is guarded by is_user_admin (set only by UserAdminSite.each_context)
+   and assistant_enabled, so it never appears on other admin sites or when the
+   feature flag is off. #}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+{% if is_user_admin and assistant_enabled %}
+  {% include "assistant/_assistant_widget.html" %}
+{% endif %}
+{% endblock %}

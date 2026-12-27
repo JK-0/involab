@@ -1,0 +1,84 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Connect a Stripe account" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block userlinks %}
+{% url 'billing_choose' as billing_url %}
+{% url 'billing_history' as history_url %}
+{% url 'ip_gateway_list' as gateways_url %}
+{% if billing_url %}<a href="{{ billing_url }}">{% trans "Buy Credits" %}</a> /{% endif %}
+{% if history_url %}<a href="{{ history_url }}">{% trans "History" %}</a> /{% endif %}
+{% if gateways_url %}<a href="{{ gateways_url }}">{% trans "Payment Gateways" %}</a> /{% endif %}
+{{ block.super }}
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'user_admin:index' %}">{% trans 'Home' %}</a>
+  &rsaquo; <a href="{% url 'ip_gateway_list' %}">{% trans 'Payment gateways' %}</a>
+  &rsaquo; {% trans 'Connect a Stripe account' %}
+</div>
+{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .ip-panel { background:var(--body-bg); color:var(--body-fg);
+              border:1px solid var(--border-color); border-radius:10px;
+              padding:1.5rem; margin-bottom:1.25rem; max-width:540px; }
+  .ip-panel h2 { font-size:1rem; margin-top:0; color:var(--body-fg); }
+  .ip-panel label { display:block; font-size:.85rem; color:var(--body-quiet-color);
+                    margin:.75rem 0 .25rem; }
+  .ip-panel input { width:100%; padding:.55rem .6rem; border:1px solid var(--border-color);
+                    border-radius:6px; font-size:.9rem; box-sizing:border-box;
+                    background:var(--body-bg); color:var(--body-fg); }
+  .ip-btn, .ip-btn:link, .ip-btn:visited {
+    display:inline-block; padding:.7rem 1.3rem; background:#635bff; color:#fff;
+    border:0; border-radius:8px; text-decoration:none; font-weight:600;
+    font-size:.9rem; line-height:1.2; cursor:pointer; margin-top:1rem;
+    box-shadow:0 1px 2px rgba(99,91,255,.35);
+    transition:background .15s ease, box-shadow .15s ease, transform .05s ease; }
+  .ip-btn:hover { background:#5147e6; color:#fff;
+                  box-shadow:0 3px 12px rgba(99,91,255,.45); }
+  .ip-btn:active { transform:translateY(1px); }
+  .ip-btn.alt { background:var(--darkened-bg); color:var(--body-fg);
+                border:1px solid var(--border-color); box-shadow:none; }
+  .ip-btn.alt:hover { background:var(--border-color); color:var(--body-fg);
+                      box-shadow:none; }
+  .ip-muted { color:var(--body-quiet-color); font-size:.85rem; }
+  .ip-sep { text-align:center; color:var(--body-quiet-color); font-size:.8rem;
+            margin:1.25rem 0; max-width:540px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>{% trans "Connect a Stripe account" %}</h1>
+
+{% if connect_available %}
+<div class="ip-panel">
+  <h2>Recommended — one-click connect</h2>
+  <p class="ip-muted">Connect your existing Stripe account (or create one) without
+     sharing any secret keys. Payments settle directly into your account.</p>
+  <a class="ip-btn" href="{% url 'ip_gateway_connect' %}?mode=oauth">Connect with Stripe</a>
+</div>
+<div class="ip-sep">— or enter API keys manually —</div>
+{% endif %}
+
+<div class="ip-panel">
+  <h2>Use your own API keys</h2>
+  <p class="ip-muted">Paste the keys from your Stripe dashboard. They are encrypted
+     before being stored.</p>
+  <form method="post" action="{% url 'ip_gateway_connect' %}">
+    {% csrf_token %}
+    <label for="id_label">Label (optional)</label>
+    <input type="text" name="display_label" id="id_label" placeholder="My Stripe account">
+    <label for="id_secret">Secret key *</label>
+    <input type="text" name="secret_key" id="id_secret" placeholder="sk_live_…" required>
+    <label for="id_pub">Publishable key</label>
+    <input type="text" name="publishable_key" id="id_pub" placeholder="pk_live_…">
+    <label for="id_wh">Webhook signing secret</label>
+    <input type="text" name="webhook_secret" id="id_wh" placeholder="whsec_…">
+    <button class="ip-btn alt" type="submit">Save keys</button>
+  </form>
+</div>
+{% endblock %}

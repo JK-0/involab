@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Enter OTP</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f5f5f5; }
+        .box { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); width: 320px; }
+        h2 { margin-top: 0; }
+        input { width: 100%; padding: .6rem; margin: .5rem 0 1rem; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; letter-spacing: .3rem; font-size: 1.2rem; text-align: center; }
+        button { width: 100%; padding: .7rem; background: #417690; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+        button:hover { background: #2d5270; }
+        .error { color: red; font-size: .9rem; }
+        .hint { font-size: .85rem; color: #666; margin-bottom: 1rem; }
+    </style>
+    {% include '_analytics.html' %}
+</head>
+<body>
+    <div class="box">
+        <h2>Enter OTP</h2>
+        <p class="hint">Check your email for your 6-digit OTP. It expires in 10 minutes.</p>
+        {% for message in messages %}
+            <p class="error">{{ message }}</p>
+        {% endfor %}
+        <form method="post" id="otp-form">
+            {% csrf_token %}
+            <label>OTP Code</label>
+            <input type="text" name="token" maxlength="6" autofocus required>
+            <button type="submit">Verify</button>
+        </form>
+        {% if ga_measurement_id %}
+        <script>
+          document.getElementById('otp-form').addEventListener('submit', function() {
+            gtag('event', 'login', { method: 'OTP' });
+          });
+        </script>
+        {% endif %}
+    </div>
+{% include '_cookie_consent.html' %}
+</body>
+</html>

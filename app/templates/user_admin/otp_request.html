@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin OTP Login</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f5f5f5; }
+        .box { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); width: 320px; }
+        h2 { margin-top: 0; }
+        input { width: 100%; padding: .6rem; margin: .5rem 0 1rem; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: .7rem; background: #417690; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+        button:hover { background: #2d5270; }
+        .error { color: red; font-size: .9rem; }
+    </style>
+    {% include '_analytics.html' %}
+</head>
+<body>
+    <div class="box">
+        <h2>OTP Login</h2>
+        {% for message in messages %}
+            <p class="error">{{ message }}</p>
+        {% endfor %}
+        <form method="post">
+            {% csrf_token %}
+            <label>Email</label>
+            <input type="email" name="email" autofocus required>
+            <button type="submit">Send OTP</button>
+        </form>
+    </div>
+{% include '_cookie_consent.html' %}
+</body>
+</html>

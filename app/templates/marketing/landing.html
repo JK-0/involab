@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }} — Create &amp; Export Professional PDF Invoices</title>
+    <meta name="description" content="{{ site_description }}">
+    <meta property="og:title" content="{{ site_name }}">
+    <meta property="og:description" content="{{ site_description }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ site_url }}">
+    {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+    <link rel="canonical" href="{{ site_url }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23417690'/><text x='50' y='69' font-family='system-ui' font-size='52' font-weight='800' text-anchor='middle' fill='white'>IL</text></svg>">
+    <style>
+        :root {
+            --primary: #417690;
+            --primary-dark: #2d5270;
+            --primary-light: #eaf1f6;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f8fafc;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
+        a { color: inherit; text-decoration: none; }
+
+        nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 10;
+        }
+        .brand { font-weight: 700; font-size: 1.1rem; color: var(--primary); letter-spacing: -.01em; }
+        .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+        .nav-link { color: var(--muted); font-size: .9rem; }
+        .nav-link:hover { color: var(--text); }
+        .nav-link.active { color: var(--primary); }
+
+        .btn {
+            display: inline-block; padding: .65rem 1.4rem;
+            background: var(--primary); color: #fff;
+            border-radius: 6px; font-size: .95rem; font-weight: 500;
+            transition: background .15s;
+        }
+        .btn:hover { background: var(--primary-dark); color: #fff; }
+        .btn-lg { padding: .9rem 2.2rem; font-size: 1.05rem; }
+        .btn-outline {
+            display: inline-block; padding: .55rem 1.2rem;
+            border: 1.5px solid var(--primary); color: var(--primary);
+            border-radius: 6px; font-size: .9rem; font-weight: 500;
+            transition: background .15s, color .15s;
+        }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+        .btn-white { background: #fff; color: var(--primary); }
+        .btn-white:hover { background: #f0f7ff; color: var(--primary-dark); }
+
+        .container { max-width: 1060px; margin: 0 auto; padding: 0 1.5rem; }
+
+        .hero { background: #fff; padding: 5rem 1.5rem 4.5rem; text-align: center; border-bottom: 1px solid var(--border); }
+        .hero h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.2; margin-bottom: 1rem; }
+        .hero p { font-size: 1.1rem; color: var(--muted); max-width: 520px; margin: 0 auto 2rem; }
+        .hero-cta { display: inline-flex; flex-direction: column; align-items: center; gap: .5rem; }
+        .hero-note { font-size: .82rem; color: #94a3b8; }
+
+        .features { padding: 4rem 0; }
+        .section-label { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin-bottom: .4rem; }
+        .section-title { font-size: 1.55rem; font-weight: 700; margin-bottom: 2.5rem; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+        .feature-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 10px;
+            padding: 1.5rem; transition: box-shadow .15s;
+        }
+        .feature-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.07); }
+        .feature-icon {
+            width: 36px; height: 36px; background: var(--primary-light); border-radius: 8px;
+            margin-bottom: 1rem; display: flex; align-items: center; justify-content: center;
+        }
+        .feature-icon svg { width: 18px; height: 18px; stroke: var(--primary); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .feature-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .4rem; }
+        .feature-card p { font-size: .88rem; color: var(--muted); line-height: 1.55; }
+
+        .steps-section { background: var(--primary-light); padding: 4rem 0; }
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .step { display: flex; gap: 1rem; align-items: flex-start; }
+        .step-num {
+            flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+            background: var(--primary); color: #fff; font-weight: 700; font-size: .95rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .step h3 { font-size: 1rem; font-weight: 600; margin-bottom: .3rem; }
+        .step p { font-size: .88rem; color: var(--muted); }
+
+        .faq-section { padding: 4rem 0; }
+        .faq-list { margin-top: 2rem; display: flex; flex-direction: column; gap: .75rem; }
+        details { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        details summary { padding: 1.1rem 1.25rem; font-weight: 600; font-size: .95rem; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+        details summary::-webkit-details-marker { display: none; }
+        details summary::after { content: '+'; font-size: 1.3rem; color: var(--primary); font-weight: 400; transition: transform .2s; }
+        details[open] summary::after { content: '−'; }
+        details .faq-answer { padding: 0 1.25rem 1.1rem; font-size: .9rem; color: var(--muted); line-height: 1.7; border-top: 1px solid var(--border); padding-top: .9rem; }
+
+        .cta-strip { background: var(--primary); color: #fff; padding: 3.5rem 1.5rem; text-align: center; }
+        .cta-strip h2 { font-size: 1.65rem; font-weight: 700; margin-bottom: .6rem; }
+        .cta-strip p { opacity: .85; margin-bottom: 1.8rem; font-size: .95rem; }
+
+        footer { background: #fff; border-top: 1px solid var(--border); padding: 1.5rem; text-align: center; font-size: .85rem; color: var(--muted); }
+        footer a { color: var(--primary); }
+        footer a:hover { text-decoration: underline; }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "{{ site_name|escapejs }}",
+      "url": "{{ site_url|escapejs }}",
+      "description": "{{ site_description|escapejs }}",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "{{ site_name|escapejs }}",
+        "url": "{{ site_url|escapejs }}"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "{{ site_name|escapejs }}",
+      "url": "{{ site_url|escapejs }}",
+      "description": "{{ site_description|escapejs }}",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "{{ support_email|escapejs }}",
+        "url": "{{ site_url|escapejs }}/contact/"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is {{ site_name|escapejs }} free to use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every new account starts with 10 free invoice credits. Paid credit packs are available if you need more."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to create a password or fill out a registration form?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. {{ site_name|escapejs }} uses passwordless login. Enter your email address and you will receive a 6-digit one-time code. No password to create or remember."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I create GST invoices for India?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You can store your GSTIN on your company profile and your client's GST number on their record. Both are printed on the invoice automatically."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I download an invoice as a PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the invoice in your dashboard, click the PDF button, and the file downloads instantly. You can also fetch PDFs via the REST API."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I email an invoice to my client?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Click the Send button on any invoice, confirm the recipient, and add an optional note. {{ site_name|escapejs }} emails the invoice as a PDF attachment, with replies directed to your own email address, and records every send in your email log."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I manage multiple companies in one account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You can create as many company profiles as you need. Each invoice is linked to the company that issues it, so your invoices stay organised even across different businesses."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there an API to create invoices programmatically?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. {{ site_name|escapejs }} provides a REST API and an MCP server for Claude AI integration. You can create clients, companies, and invoices — and download PDFs — all via API."
+          }
+        }
+      ]
+    }
+    </script>
+    {% include '_analytics.html' %}
+</head>
+<body>
+
+{% include 'marketing/_navbar.html' with active_page='landing' %}
+
+<section class="hero">
+    <div class="container">
+        <h1>Professional invoices,<br>without the complexity.</h1>
+        <p>Manage your companies, clients, and invoices in one place. Create professional PDFs in minutes.</p>
+        <div class="hero-cta">
+            {% if user.is_authenticated %}
+                <a href="{% if user.is_superuser %}/admin/{% else %}/user_admin/{% endif %}" class="btn btn-lg">Go to Dashboard</a>
+            {% else %}
+                <a href="/otp_login/" class="btn btn-lg">Get started — it's free</a>
+                <p class="hero-note">No password required. Sign in with your email address.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <p class="section-label">Features</p>
+        <h2 class="section-title">Everything you need to invoice</h2>
+        <div class="features-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                </div>
+                <h3>Company Profiles</h3>
+                <p>Set up one or more company profiles with logo, address, tax IDs (GST, VAT, PAN), and bank account details — printed on every invoice.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h3>Client Directory</h3>
+                <p>Save clients with contact info, billing address, country, and tax numbers — ready to select when building any invoice.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </div>
+                <h3>Invoice Builder</h3>
+                <p>Add line items with quantity and unit price, apply a tax rate and flat discount, choose currency, and set issue and due dates.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </div>
+                <h3>PDF Export</h3>
+                <p>Preview your invoice live before downloading. Export a professional PDF using built-in templates or your own custom HTML design.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
+                </div>
+                <h3>Email to Client</h3>
+                <p>Send the invoice straight to your client as a PDF attachment — replies come back to your own inbox, and every send is logged.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <h3>Status Tracking</h3>
+                <p>Track every invoice through its lifecycle: Draft, Sent, Paid, Overdue, or Cancelled — so you always know what is outstanding.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                </div>
+                <h3>Custom Templates</h3>
+                <p>Use ready-made system templates or build your own with full HTML control over layout, branding, and field placement.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </div>
+                <h3>Online Payments</h3>
+                <p>Connect Stripe or PayPal and add a secure pay link to any invoice — clients pay online and the invoice is marked paid automatically.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h3>AI Assistant</h3>
+                <p>Ask in plain language — “list my unpaid invoices” or “create a client” — and the built-in assistant looks it up or does it for you.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="steps-section">
+    <div class="container">
+        <p class="section-label">How it works</p>
+        <h2 class="section-title">Up and running in 3 steps</h2>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div>
+                    <h3>Sign in with your email</h3>
+                    <p>Enter your email address and receive a one-time 6-digit code. No password to create or remember.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div>
+                    <h3>Set up your company &amp; clients</h3>
+                    <p>Add your company details and client list once — they are available on every invoice you create from that point on.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div>
+                    <h3>Create, preview, and send</h3>
+                    <p>Build your invoice, pick a template, preview it live, then download the PDF or email it straight to your client.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="faq-section">
+    <div class="container">
+        <p class="section-label">FAQ</p>
+        <h2 class="section-title">Common questions</h2>
+        <div class="faq-list">
+            <details>
+                <summary>Is {{ site_name }} free to use?</summary>
+                <div class="faq-answer">Yes. Every new account starts with 10 free invoice credits. Paid credit packs are available if you need more.</div>
+            </details>
+            <details>
+                <summary>Do I need to create a password or fill out a registration form?</summary>
+                <div class="faq-answer">No. {{ site_name }} uses passwordless login — enter your email and you receive a 6-digit one-time code. No password to create or remember.</div>
+            </details>
+            <details>
+                <summary>Can I create GST invoices for India?</summary>
+                <div class="faq-answer">Yes. Store your GSTIN on your company profile and your client's GST number on their record. Both are printed on the invoice automatically. You can also set a second tax ID (e.g. PAN or CIN).</div>
+            </details>
+            <details>
+                <summary>How do I download an invoice as a PDF?</summary>
+                <div class="faq-answer">Open the invoice in your dashboard and click the PDF button — the file downloads instantly. PDFs can also be fetched via the REST API or the MCP server for AI integrations.</div>
+            </details>
+            <details>
+                <summary>Can I email an invoice to my client?</summary>
+                <div class="faq-answer">Yes. Click the Send button on any invoice, confirm the recipient, and add an optional note — {{ site_name }} emails the invoice as a PDF attachment. Replies go to your own email address, and every send is recorded in your email log.</div>
+            </details>
+            <details>
+                <summary>Can I manage multiple companies in one account?</summary>
+                <div class="faq-answer">Yes. Create as many company profiles as you need. Each invoice is linked to the company that issues it, so your invoices stay organised even across different businesses or freelance contracts.</div>
+            </details>
+            <details>
+                <summary>Can my clients pay invoices online?</summary>
+                <div class="faq-answer">Yes. Connect your own Stripe or PayPal account, then add a payment link to any invoice. Your client opens the link and pays securely — money settles directly into your own account, and the invoice is marked paid automatically once the payment clears.</div>
+            </details>
+            <details>
+                <summary>Is there an API to create invoices programmatically?</summary>
+                <div class="faq-answer">Yes. {{ site_name }} provides a REST API and an MCP server for Claude AI integration. Generate an API key from your dashboard, then create clients, companies, and invoices — and download PDFs — all without opening a browser. See the <a href="/docs/">API docs</a> to get started.</div>
+            </details>
+            <details>
+                <summary>Is there an AI assistant?</summary>
+                <div class="faq-answer">Yes. {{ site_name }} has a built-in AI assistant in your dashboard — type what you need in plain language, like “show my overdue invoices” or “add a new client”, and it answers or carries out the action for you. It only ever touches your own data, and any change is confirmed before it runs.</div>
+            </details>
+        </div>
+        <p style="margin-top:1.5rem;font-size:.9rem;color:var(--muted);">More questions? <a href="/faq/" style="color:var(--primary)">See the full FAQ</a> or <a href="/contact/" style="color:var(--primary)">contact support</a>.</p>
+    </div>
+</section>
+
+<section class="steps-section">
+    <div class="container">
+        <p class="section-label">Custom Solutions</p>
+        <h2 class="section-title">Need something built around your business?</h2>
+        <p style="color:var(--muted);max-width:620px;margin:-1.75rem 0 1.5rem;font-size:.95rem;">
+            Beyond the standard app, we offer tailored builds, private self-hosted
+            deployments where your data never leaves your control, and white-label
+            {{ site_name }} — each scoped to your budget, with data privacy built in.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:1.25rem 2rem;margin-bottom:1.75rem;">
+            <span style="font-size:.9rem;color:#334155;"><strong>Tailored build</strong> — designed around your workflow</span>
+            <span style="font-size:.9rem;color:#334155;"><strong>Private deployment</strong> — your data, your servers</span>
+            <span style="font-size:.9rem;color:#334155;"><strong>White-label</strong> — your brand, our engine</span>
+        </div>
+        <a href="/solutions/" class="btn">Explore custom solutions</a>
+    </div>
+</section>
+
+<section class="cta-strip">
+    <div class="container">
+        {% if user.is_authenticated %}
+            <h2>Your dashboard is ready</h2>
+            <a href="{% if user.is_superuser %}/admin/{% else %}/user_admin/{% endif %}" class="btn btn-white">Go to Dashboard</a>
+        {% else %}
+            <h2>Start creating invoices today</h2>
+            <p>Free to use. Enter your email to get started — no signup form.</p>
+            <a href="/otp_login/" class="btn btn-white">Get started</a>
+        {% endif %}
+    </div>
+</section>
+
+{% include 'marketing/_footer.html' %}
+{% include '_cookie_consent.html' %}
+
+</body>
+</html>

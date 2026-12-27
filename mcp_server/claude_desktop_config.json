@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "invoice-manager": {
+      "type": "sse",
+      "url": "https://YOUR_MCP_SERVER.run.app/sse",
+      "headers": {
+        "X-API-Key": "YOUR_API_KEY_HERE"
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@
 [![Python 3.13](https://img.shields.io/badge/python-3.13-3776ab?logo=python&logoColor=white)](https://www.python.org)
 [![Django 5.2](https://img.shields.io/badge/django-5.2-0c4b33?logo=django&logoColor=white)](https://www.djangoproject.com)
 [![Live: involab.io](https://img.shields.io/badge/live-involab.io-2a9d4b)](https://involab.io)
+[![Sponsor](https://img.shields.io/badge/%E2%99%A5-Sponsor-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/JK-0)
 
 **Open-source invoicing for freelancers and small businesses.** Create invoices from beautiful templates, download them as PDFs, email them to clients and collect payments online.
 
@@ -22,8 +23,9 @@
 6. [Project structure](#project-structure)
 7. [Running tests](#running-tests)
 8. [Deployment](#deployment)
-9. [Security](#security)
-10. [Invoice template variables](#invoice-template-variables)
+9. [Support the project](#support-the-project)
+10. [Security](#security)
+11. [Invoice template variables](#invoice-template-variables)
 
 ---
 
@@ -201,6 +203,12 @@ The app is a standard Django project packaged as a Docker image (`app/Dockerfile
 4. Start the container. It listens on `$PORT` (default 8080).
 
 The MCP server (`mcp_server/`) has its own Dockerfile and runs as a separate service.
+
+---
+
+## Support the project
+
+InvoLab is free and open source. If it's useful to you, you can support its development through **[GitHub Sponsors](https://github.com/sponsors/JK-0)**. Sponsorship is optional, and the code stays free for everyone.
 
 ---
 
